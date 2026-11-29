@@ -60,7 +60,7 @@
     "express-http-proxy": "2.1.2",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxlint-tsgolint": "7.0.2009",
     "postcss": "8.5.33",
     "postcss-loader": "8.2.2",
     "postcss-preset-env": "11.6.3",
