@@ -55,7 +55,7 @@
     "@types/pino-std-serializers": "4.0.0",
     "@types/source-map-support": "0.5.10",
     "concurrently": "10.1.0",
-    "oxfmt": "0.81.0",
+    "oxfmt": "0.82.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
     "ts-node": "10.9.2",
