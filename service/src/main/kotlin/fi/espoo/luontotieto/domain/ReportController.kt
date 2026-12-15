@@ -29,6 +29,7 @@ import fi.espoo.paikkatieto.domain.insertPaikkatieto
 import fi.espoo.paikkatieto.domain.updateAluerajausLuontoselvitystilausSelvitysTila
 import fi.espoo.paikkatieto.reader.GpkgReader
 import fi.espoo.paikkatieto.reader.GpkgValidationError
+import fi.espoo.paikkatieto.reader.findValidationErrors
 import fi.espoo.paikkatieto.writer.GpkgWriter
 import java.io.File
 import java.io.IOException
@@ -117,7 +118,7 @@ class ReportController {
                     throw BadRequest("Invalid GeoPackage file: ${file.originalFilename}")
                 }
 
-                gpkgReader.use { reader -> reader.asSequence().flatMap { it.errors }.toList() }
+                gpkgReader.use { reader -> findValidationErrors(reader) }
             } ?: emptyList()
 
         if (errors.isEmpty()) {

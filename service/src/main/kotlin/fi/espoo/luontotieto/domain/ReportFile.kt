@@ -90,6 +90,12 @@ enum class DocumentType(
     NORO_VIIVAT(TableDefinition.NORO_VIIVAT, DocumentName.NORO, FileExtension.GPKG),
     @DatabaseValue("paikkatieto:luontotyypit_alueet")
     LUONTOTYYPIT_ALUEET(TableDefinition.LUONTOTYYPIT_ALUEET, DocumentName.LUONTOTYYPIT),
+    @DatabaseValue("paikkatieto:luontotyypit_ekologinen_tila")
+    LUONTOTYYPIT_EKOLOGINEN_TILA(
+        TableDefinition.LUONTOTYYPIT_EKOLOGINEN_TILA,
+        DocumentName.LUONTOTYYPIT,
+        FileExtension.GPKG,
+    ),
     @DatabaseValue("paikkatieto:ekoyhteydet_alueet")
     EKOYHTEYDET_ALUEET(TableDefinition.EKOYHTEYDET_ALUEET, DocumentName.EKOYHTEYDET),
     @DatabaseValue("paikkatieto:ekoyhteydet_viivat")

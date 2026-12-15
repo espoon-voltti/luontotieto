@@ -31,6 +31,7 @@ class GpkgReaderTest {
         val expected =
             listOf(
                 GpkgFeature(
+                    id = "liito_orava_pisteet.1",
                     columns =
                         mapOf<String, Any?>(
                             "geom" to point1,
@@ -50,6 +51,7 @@ class GpkgReaderTest {
                     errors = emptyList(),
                 ),
                 GpkgFeature(
+                    id = "liito_orava_pisteet.2",
                     columns =
                         mapOf<String, Any?>(
                             "geom" to point2,
@@ -91,6 +93,7 @@ class GpkgReaderTest {
         val expected: List<GpkgFeature> =
             listOf(
                 GpkgFeature(
+                    id = "liito_orava_alueet.1",
                     columns =
                         mapOf<String, Any?>(
                             "geom" to polygon,
@@ -128,6 +131,7 @@ class GpkgReaderTest {
         val expected: List<GpkgFeature> =
             listOf(
                 GpkgFeature(
+                    id = "liito_orava_alueet.1",
                     columns =
                         mapOf<String, Any?>(
                             "geom" to polygon,

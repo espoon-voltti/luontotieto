@@ -255,6 +255,10 @@ const defaultReportDocuments = [
   },
   {
     checked: false,
+    documentType: ReportFileDocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA
+  },
+  {
+    checked: false,
     documentType: ReportFileDocumentType.EKOYHTEYDET_ALUEET
   },
   {

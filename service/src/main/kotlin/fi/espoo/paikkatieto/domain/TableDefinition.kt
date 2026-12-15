@@ -78,6 +78,8 @@ enum class TableDefinition(
     val layerName: String,
     val sqlInsertStatement: String,
     val columns: List<Column>,
+    val overlappingGeometriesAllowed: Boolean = true,
+    val calculateColumns: (featureColumns: Map<String, Any?>) -> Map<String, Any?> = { emptyMap() },
 ) {
     ALUERAJAUS_LUONTOSELVITYSTILAUS(
         layerName = "aluerajaus_luontoselvitystilaus",
@@ -344,7 +346,71 @@ enum class TableDefinition(
                     isNullable = true,
                     sqlType = "natura_edustavuus_luokka",
                 ),
+                Column(
+                    name = "lakityyppi",
+                    kClass = String::class,
+                    isNullable = true,
+                    valueListTable = "valintalista_lakityyppi",
+                ),
             ),
+    ),
+    LUONTOTYYPIT_EKOLOGINEN_TILA(
+        layerName = "luontotyypit_ekologinen_tila",
+        sqlInsertStatement = SQL_INSERT_LUONTOTYYPIT_EKOLOGINEN_TILA,
+        columns =
+            listOf(
+                Column(name = "geom", kClass = Polygon::class),
+                Column(name = "vuosi", kClass = Int::class),
+                Column(name = "havaitsija", kClass = String::class),
+                Column(name = "nimi", kClass = String::class, isNullable = true),
+                Column(
+                    name = "paaryhma",
+                    kClass = String::class,
+                    valueListTable = "valintalista_ekologinen_tila_paaryhma",
+                ),
+                Column(
+                    name = "luontotyyppi",
+                    kClass = String::class,
+                    valueListTable = "valintalista_ekologinen_tila_luontotyyppi",
+                ),
+                Column(
+                    name = "uhanalaisuusluokka",
+                    kClass = String::class,
+                    sqlType = "IUCN_luokka_luontotyypit",
+                ),
+                Column(
+                    name = "edustavuus",
+                    kClass = String::class,
+                    isNullable = true,
+                    sqlType = "edustavuus_luokka",
+                ),
+                Column(
+                    name = "lakityyppi",
+                    kClass = String::class,
+                    isNullable = true,
+                    valueListTable = "valintalista_lakityyppi",
+                ),
+                Column(name = "kuvaus", kClass = String::class),
+                Column(name = "lisatieto", kClass = String::class, isNullable = true),
+                Column(name = "ominaislajit", kClass = String::class, isNullable = true),
+                Column(name = "uhanalaiset_lajit", kClass = String::class, isNullable = true),
+                Column(
+                    name = "lumo_luokka",
+                    kClass = String::class,
+                    sqlType = "luontotyyppi_lumo_luokka",
+                ),
+                // Do not write pinta_ala to DB. Keep it only in the template.
+                Column(name = "pinta_ala", kClass = Double::class, isNullable = true),
+                Column(name = "ekol_tila", kClass = Double::class),
+                Column(name = "ekol_tila_kuvaus", kClass = String::class, isNullable = true),
+                Column(name = "ekol_tila_suositukset", kClass = String::class, isNullable = true),
+            ) +
+                ECOLOGICAL_STATE_INDICATORS.map { indicator ->
+                    Column(name = indicator, kClass = Double::class, isNullable = true)
+                } +
+                Column(name = "viite", kClass = String::class, isNullable = true),
+        overlappingGeometriesAllowed = false,
+        calculateColumns = ::calculateEcologicalStateColumns,
     ),
     EKOYHTEYDET_ALUEET(
         layerName = "ekoyhteydet_alueet",
@@ -456,6 +522,7 @@ fun Handle.insertPaikkatieto(
         val reportName = if (overrideReportName) it.columns["viite"] ?: report.name else report.name
         batchInsert.add(
             convertColumnsWithGeometry(it.columns)
+                .plus(tableDefinition.calculateColumns(it.columns))
                 .plus("reportId" to report.id)
                 .plus("reportName" to reportName)
                 .plus(params)
@@ -893,7 +960,8 @@ private const val SQL_INSERT_LUONTOTYYPIT_ALUEET =
         selvitys_id,
         geom,
         natura_luontotyyppi,
-        natura_edustavuus
+        natura_edustavuus,
+        lakityyppi
     )
     VALUES (
         :vuosi,
@@ -913,7 +981,59 @@ private const val SQL_INSERT_LUONTOTYYPIT_ALUEET =
         :reportId,
         ST_GeomFromWKB(:geom, 3879),
         :natura_luontotyyppi,
-        :natura_edustavuus::natura_edustavuus_luokka
+        :natura_edustavuus::natura_edustavuus_luokka,
+        :lakityyppi
+    )
+    RETURNING id
+    """
+
+private val SQL_INSERT_LUONTOTYYPIT_EKOLOGINEN_TILA =
+    """
+    INSERT INTO luontotyypit_ekologinen_tila (
+        vuosi,
+        havaitsija,
+        nimi,
+        paaryhma,
+        luontotyyppi,
+        uhanalaisuusluokka,
+        edustavuus,
+        lakityyppi,
+        kuvaus,
+        lisatieto,
+        ominaislajit,
+        uhanalaiset_lajit,
+        lumo_luokka,
+        viite,
+        selvitys_id,
+        ekol_tila,
+        ekol_tila_automaattinen,
+        ekol_tila_kuvaus,
+        ekol_tila_suositukset,
+        ${ECOLOGICAL_STATE_INDICATORS.joinToString(", ")},
+        geom
+    )
+    VALUES (
+        :vuosi,
+        :havaitsija,
+        :nimi,
+        :paaryhma,
+        :luontotyyppi,
+        :uhanalaisuusluokka::"IUCN_luokka_luontotyypit",
+        :edustavuus::edustavuus_luokka,
+        :lakityyppi,
+        :kuvaus,
+        :lisatieto,
+        :ominaislajit,
+        :uhanalaiset_lajit,
+        :lumo_luokka::luontotyyppi_lumo_luokka,
+        :reportName,
+        :reportId,
+        :ekol_tila,
+        :ekol_tila_automaattinen,
+        :ekol_tila_kuvaus,
+        :ekol_tila_suositukset,
+        ${ECOLOGICAL_STATE_INDICATORS.joinToString(", ") { ":$it" }},
+        ST_GeomFromWKB(:geom, 3879)
     )
     RETURNING id
     """

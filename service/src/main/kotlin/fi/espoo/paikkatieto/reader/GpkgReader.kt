@@ -26,6 +26,8 @@ enum class GpkgValidationErrorReason {
     IS_NULL,
     WRONG_TYPE,
     INVALID_VALUE,
+    INVALID_GEOMETRY,
+    OVERLAPPING_GEOMETRY,
 }
 
 data class GpkgValidationError(
@@ -35,8 +37,49 @@ data class GpkgValidationError(
     val reason: GpkgValidationErrorReason,
 )
 
-data class GpkgFeature(val columns: Map<String, Any?>, val errors: List<GpkgValidationError>) {
+data class GpkgFeature(
+    val id: String,
+    val columns: Map<String, Any?>,
+    val errors: List<GpkgValidationError>,
+) {
     fun isValid() = errors.isEmpty()
+}
+
+fun findValidationErrors(reader: GpkgReader): List<GpkgValidationError> {
+    val tableDefinition = reader.tableDefinition
+    if (tableDefinition.overlappingGeometriesAllowed) {
+        return reader.asSequence().flatMap { it.errors }.toList()
+    }
+
+    val geometryColumn = tableDefinition.columns.first { it.kClass.isSubclassOf(Geometry::class) }
+    val featureErrors = mutableListOf<GpkgValidationError>()
+    val geometries = mutableListOf<IdentifiedGeometry>()
+    for (feature in reader) {
+        featureErrors += feature.errors
+        val geometry = feature.columns[geometryColumn.name]
+        if (geometryColumn.kClass.isInstance(geometry)) {
+            geometries += IdentifiedGeometry(feature.id, geometry as Geometry)
+        }
+    }
+    val (validGeometries, invalidGeometries) = geometries.partition { it.geometry.isValid }
+
+    return featureErrors +
+        invalidGeometries.map { (id, _) ->
+            GpkgValidationError(
+                id = id,
+                column = geometryColumn.name,
+                value = null,
+                reason = GpkgValidationErrorReason.INVALID_GEOMETRY,
+            )
+        } +
+        findOverlappingGeometries(validGeometries).map { (id, overlappingId) ->
+            GpkgValidationError(
+                id = id,
+                column = geometryColumn.name,
+                value = overlappingId,
+                reason = GpkgValidationErrorReason.OVERLAPPING_GEOMETRY,
+            )
+        }
 }
 
 class GpkgReader(
@@ -100,7 +143,7 @@ class GpkgReader(
                 column.validate(gpkgFeature.id, attr, valueList.map { it.value })
             }
 
-        return GpkgFeature(columns = columns, errors = errors)
+        return GpkgFeature(id = gpkgFeature.id, columns = columns, errors = errors)
     }
 
     private fun valueListOf(column: Column): List<PaikkaTietoEnum> =

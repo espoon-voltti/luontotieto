@@ -52,6 +52,10 @@ const fileValidationErrorToMessage = (
     return `${error.id}: ${error.column}: tyhjä arvo ei sallittu`
   } else if (error.reason === 'WRONG_TYPE') {
     return `${error.id}: ${error.column}: väärä tietotyyppi`
+  } else if (error.reason === 'INVALID_GEOMETRY') {
+    return `${error.id}: ${error.column}: virheellinen geometria, esimerkiksi itseään leikkaava kuvio`
+  } else if (error.reason === 'OVERLAPPING_GEOMETRY') {
+    return `${error.id}: ${error.column}: kuvio on päällekkäin kuvion ${error.value} kanssa`
   }
   return `${error.id}: ${error.column}:  ${error.reason}`
 }
@@ -70,6 +74,7 @@ const isReportFileNatureDocument = (
   dt === ReportFileDocumentType.LUMO_ALUEET ||
   dt === ReportFileDocumentType.NORO_VIIVAT ||
   dt === ReportFileDocumentType.LUONTOTYYPIT_ALUEET ||
+  dt === ReportFileDocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA ||
   dt === ReportFileDocumentType.EKOYHTEYDET_ALUEET ||
   dt === ReportFileDocumentType.EKOYHTEYDET_VIIVAT ||
   dt === ReportFileDocumentType.LAHTEET_PISTEET ||
