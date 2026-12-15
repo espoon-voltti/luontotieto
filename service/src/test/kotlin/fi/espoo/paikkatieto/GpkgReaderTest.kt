@@ -166,7 +166,7 @@ class GpkgReaderTest {
         GpkgReader(
                 file,
                 TableDefinition.LIITO_ORAVA_ALUEET,
-                listOf(PaikkaTietoEnum("liito_orava_aluetyyppi", "Ydinalue")),
+                listOf(PaikkaTietoEnum("liito_orava_aluetyyppi", "Ydinalue", 0)),
             )
             .use { reader ->
                 val actual = reader.asSequence().toList()
@@ -181,12 +181,12 @@ class GpkgReaderTest {
 
         val validEnums =
             listOf(
-                PaikkaTietoEnum("liito_orava_aluetyyppi", "Ydinalue"),
-                PaikkaTietoEnum("liito_orava_aluetyyppi", "Elinalue"),
-                PaikkaTietoEnum("liito_orava_aluetyyppi", "Soveltuva"),
-                PaikkaTietoEnum("luontotieto_mittaustyyppi", "GPS"),
-                PaikkaTietoEnum("luontotieto_mittaustyyppi", "Muu"),
-                PaikkaTietoEnum("luontotieto_mittaustyyppi", "Tarkkuusmitattu"),
+                PaikkaTietoEnum("liito_orava_aluetyyppi", "Ydinalue", 0),
+                PaikkaTietoEnum("liito_orava_aluetyyppi", "Elinalue", 1),
+                PaikkaTietoEnum("liito_orava_aluetyyppi", "Soveltuva", 2),
+                PaikkaTietoEnum("luontotieto_mittaustyyppi", "GPS", 0),
+                PaikkaTietoEnum("luontotieto_mittaustyyppi", "Muu", 1),
+                PaikkaTietoEnum("luontotieto_mittaustyyppi", "Tarkkuusmitattu", 2),
             )
 
         GpkgReader(file, TableDefinition.LIITO_ORAVA_ALUEET, validEnums).use { reader ->
@@ -199,6 +199,27 @@ class GpkgReaderTest {
             assertEquals("GPS", feature.columns["tarkkuus"])
 
             assertEquals(0, feature.errors.size)
+        }
+    }
+
+    @Test
+    fun `maps int values of a file with missing enums by the codes of the value list`() {
+        // The file has aluetyyppi 1 and tarkkuus 0
+        val file = File("src/test/resources/test-data/liito_orava_alueet_no_enums.gpkg")
+
+        val validEnums =
+            listOf(
+                PaikkaTietoEnum("liito_orava_aluetyyppi", "Ydinalue", 1),
+                PaikkaTietoEnum("liito_orava_aluetyyppi", "Elinalue", 2),
+                PaikkaTietoEnum("luontotieto_mittaustyyppi", "GPS", 10),
+                PaikkaTietoEnum("luontotieto_mittaustyyppi", "Muu", 0),
+            )
+
+        GpkgReader(file, TableDefinition.LIITO_ORAVA_ALUEET, validEnums).use { reader ->
+            val feature = reader.asSequence().single()
+
+            assertEquals("Ydinalue", feature.columns["aluetyyppi"])
+            assertEquals("Muu", feature.columns["tarkkuus"])
         }
     }
 

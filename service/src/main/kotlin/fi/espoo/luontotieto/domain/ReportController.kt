@@ -24,7 +24,7 @@ import fi.espoo.luontotieto.ses.Email
 import fi.espoo.luontotieto.ses.SESEmailClient
 import fi.espoo.paikkatieto.domain.TableDefinition
 import fi.espoo.paikkatieto.domain.deletePaikkatieto
-import fi.espoo.paikkatieto.domain.getEnumRange
+import fi.espoo.paikkatieto.domain.getCodedValues
 import fi.espoo.paikkatieto.domain.insertPaikkatieto
 import fi.espoo.paikkatieto.domain.updateAluerajausLuontoselvitystilausSelvitysTila
 import fi.espoo.paikkatieto.reader.GpkgReader
@@ -461,7 +461,7 @@ class ReportController {
         val tableDefinition = documentType.tableDefinition ?: throw NotFound()
         val file =
             GpkgWriter.write(tableDefinition) { column ->
-                    paikkatietoJdbi.inTransactionUnchecked { tx -> tx.getEnumRange(column) }
+                    paikkatietoJdbi.inTransactionUnchecked { tx -> tx.getCodedValues(column) }
                 }
                 ?.takeIf { Files.size(it) > 0 } ?: throw NotFound()
 

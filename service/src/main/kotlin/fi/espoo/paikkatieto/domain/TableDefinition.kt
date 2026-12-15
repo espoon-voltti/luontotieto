@@ -26,7 +26,10 @@ data class Column(
     val kClass: KClass<out Any>,
     val isNullable: Boolean = false,
     val sqlType: String? = null,
+    val valueListTable: String? = null,
 ) {
+    val valueListName: String? = sqlType ?: valueListTable
+
     fun validate(
         id: String,
         value: Any?,
@@ -432,7 +435,13 @@ enum class TableDefinition(
                 Column(name = "havaitsija", kClass = String::class),
                 Column(name = "viite", kClass = String::class, isNullable = true),
             ),
-    ),
+    );
+
+    companion object {
+        val valueListTables: List<String> by lazy {
+            entries.flatMap { it.columns }.mapNotNull { it.valueListTable }.distinct()
+        }
+    }
 }
 
 fun Handle.insertPaikkatieto(
@@ -1044,12 +1053,29 @@ private const val SQL_INSERT_VIERASLAJIT_PISTEET =
     RETURNING id
     """
 
-fun Handle.getEnumRange(column: Column): List<String>? =
-    column.sqlType?.let { sqlType ->
-        createQuery("""SELECT unnest(enum_range(NULL::"$sqlType"))::text""")
-            .mapTo(String::class)
-            .list()
-    }
+data class CodedValue(val code: Int, val label: String)
+
+fun Handle.getCodedValues(column: Column): List<CodedValue>? {
+    val codedValuesQuery =
+        when {
+            column.sqlType != null ->
+                """
+                SELECT (ordinal - 1)::int AS code, label::text AS label
+                FROM unnest(enum_range(NULL::"${column.sqlType}")) WITH ORDINALITY AS enum_value(label, ordinal)
+                ORDER BY ordinal
+                """
+
+            column.valueListTable != null ->
+                """
+                SELECT kokonaislukuarvo AS code, nimi AS label
+                FROM ${column.valueListTable}
+                ORDER BY kokonaislukuarvo
+                """
+
+            else -> return null
+        }
+    return createQuery(codedValuesQuery).mapTo<CodedValue>().list()
+}
 
 private fun convertColumnsWithGeometry(map: Map<String, Any?>): Map<String, Any?> =
     map.mapValues { (_, value) ->

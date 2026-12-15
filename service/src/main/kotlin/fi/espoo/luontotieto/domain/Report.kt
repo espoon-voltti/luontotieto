@@ -9,6 +9,7 @@ import fi.espoo.luontotieto.common.NotFound
 import fi.espoo.luontotieto.common.databaseValue
 import fi.espoo.luontotieto.common.sanitizeCsvCellData
 import fi.espoo.luontotieto.config.AuthenticatedUser
+import fi.espoo.paikkatieto.domain.TableDefinition
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -256,24 +257,35 @@ fun Handle.getObservedSpecies(reportId: UUID): List<String> =
         .mapTo<String>()
         .toList()
 
-data class PaikkaTietoEnum(val name: String, val value: String)
+data class PaikkaTietoEnum(val name: String, val value: String, val code: Int)
 
-fun Handle.getPaikkaTietoEnums(): List<PaikkaTietoEnum> =
-    createQuery(
+fun Handle.getPaikkaTietoEnums(): List<PaikkaTietoEnum> {
+    val valueListTableQueries =
+        TableDefinition.valueListTables.joinToString("") { valueListTable ->
+            """
+            UNION ALL
+            SELECT '$valueListTable' AS name, nimi AS value, kokonaislukuarvo AS code
+            FROM $valueListTable
+            """
+        }
+    return createQuery(
             """
             SELECT
                 t.typname AS name,
-                e.enumlabel AS value
+                e.enumlabel AS value,
+                (row_number() OVER (PARTITION BY t.oid ORDER BY e.enumsortorder) - 1)::int AS code
             FROM
                 pg_type t
             JOIN
                 pg_enum e ON t.oid = e.enumtypid
             JOIN
                 pg_namespace n ON n.oid = t.typnamespace
+            $valueListTableQueries
             """
         )
         .mapTo<PaikkaTietoEnum>()
         .toList()
+}
 
 fun Handle.getAluerajausLuontoselvitysParams(
     user: AuthenticatedUser,

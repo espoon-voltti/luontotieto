@@ -4,6 +4,7 @@
 
 package fi.espoo.paikkatieto.writer
 
+import fi.espoo.paikkatieto.domain.CodedValue
 import fi.espoo.paikkatieto.domain.Column
 import fi.espoo.paikkatieto.domain.TableDefinition
 import java.nio.file.Path
@@ -12,6 +13,9 @@ import mu.KotlinLogging
 import org.geotools.api.data.DataStore
 import org.geotools.api.data.DataStoreFinder
 import org.geotools.feature.simple.SimpleFeatureTypeBuilder
+import org.geotools.geopkg.DataColumn
+import org.geotools.geopkg.DataColumnConstraint
+import org.geotools.geopkg.GeoPackage
 import org.geotools.geopkg.GeoPkgDataStoreFactory
 
 private val logger = KotlinLogging.logger {}
@@ -19,7 +23,7 @@ private val logger = KotlinLogging.logger {}
 object GpkgWriter {
     fun write(
         tableDefinition: TableDefinition,
-        getColumnRange: ((column: Column) -> List<String>?),
+        getCodedValues: ((column: Column) -> List<CodedValue>?),
     ): Path? {
         var dataStore: DataStore? = null
         var path: Path? = null
@@ -47,11 +51,24 @@ object GpkgWriter {
             val addableColumns =
                 tableDefinition.columns.filter { column -> column.name !== "viite" }
             for (column in addableColumns) {
-                if (column.sqlType != null) {
-                    getColumnRange(column)?.let { builder.options(it) }
-                }
+                val codedValues = column.valueListName?.let { getCodedValues(column) }
                 builder.nillable(column.isNullable)
-                builder.add(column.name, column.kClass.java)
+                when {
+                    codedValues == null -> builder.add(column.name, column.kClass.java)
+
+                    codedValues.areCodedByPosition() -> {
+                        builder.options(codedValues.map { it.label })
+                        builder.add(column.name, column.kClass.java)
+                    }
+
+                    else -> {
+                        builder.userData(
+                            GeoPackage.DATA_COLUMN,
+                            codedValueDataColumn(tableDefinition, column, codedValues),
+                        )
+                        builder.add(column.name, Int::class.javaObjectType)
+                    }
+                }
             }
 
             val featureType = builder.buildFeatureType()
@@ -64,4 +81,21 @@ object GpkgWriter {
         }
         return path
     }
+
+    private fun List<CodedValue>.areCodedByPosition(): Boolean = map { it.code } == indices.toList()
+
+    private fun codedValueDataColumn(
+        tableDefinition: TableDefinition,
+        column: Column,
+        codedValues: List<CodedValue>,
+    ) =
+        DataColumn().apply {
+            columnName = column.name
+            name = "${tableDefinition.layerName}:${column.name}"
+            constraint =
+                DataColumnConstraint.Enum(
+                    "${tableDefinition.layerName}_${column.name}_enum",
+                    codedValues.associate { it.code.toString() to it.label },
+                )
+        }
 }
