@@ -315,7 +315,7 @@ const apiPostReportFile = async (
           documentType: file.documentType,
           id: file.id,
           name: file.file.name,
-          errors: 'Tiedosto on liian suuri. Sallittu maksimikoko on 100 Mt.'
+          errors: 'Tiedosto on liian suuri. Sallittu maksimikoko on 200 Mt.'
         } as ReportFileValidationErrorResponse
         return errorResponse
       }

@@ -42,5 +42,5 @@ http {
 
     include /nginx/config/conf.d/*.conf;
 
-    client_max_body_size 100M;
+    client_max_body_size 200M;
 }
