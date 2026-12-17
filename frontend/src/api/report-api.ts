@@ -261,7 +261,7 @@ export const apiReOpenReport = async (reportId: string): Promise<void> => {
 export interface ReportFileValidationError {
   id: string
   column: string
-  value: string | null
+  value: string | number | null
   reason: string
 }
 

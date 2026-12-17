@@ -118,7 +118,11 @@ class ReportController {
                     throw BadRequest("Invalid GeoPackage file: ${file.originalFilename}")
                 }
 
-                gpkgReader.use { reader -> findValidationErrors(reader) }
+                val featureRules =
+                    td.getFeatureRules?.let { getRules ->
+                        paikkatietoJdbi.inTransactionUnchecked { ptx -> getRules(ptx) }
+                    }
+                gpkgReader.use { reader -> findValidationErrors(reader, featureRules) }
             } ?: emptyList()
 
         if (errors.isEmpty()) {

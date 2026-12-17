@@ -79,7 +79,7 @@ enum class TableDefinition(
     val sqlInsertStatement: String,
     val columns: List<Column>,
     val overlappingGeometriesAllowed: Boolean = true,
-    val calculateColumns: (featureColumns: Map<String, Any?>) -> Map<String, Any?> = { emptyMap() },
+    val getFeatureRules: ((Handle) -> FeatureRules)? = null,
 ) {
     ALUERAJAUS_LUONTOSELVITYSTILAUS(
         layerName = "aluerajaus_luontoselvitystilaus",
@@ -410,7 +410,7 @@ enum class TableDefinition(
                 } +
                 Column(name = "viite", kClass = String::class, isNullable = true),
         overlappingGeometriesAllowed = false,
-        calculateColumns = ::calculateEcologicalStateColumns,
+        getFeatureRules = Handle::getEcologicalStateRules,
     ),
     EKOYHTEYDET_ALUEET(
         layerName = "ekoyhteydet_alueet",
@@ -518,11 +518,12 @@ fun Handle.insertPaikkatieto(
     overrideReportName: Boolean = false,
 ): Array<Int> {
     val batchInsert = prepareBatch(tableDefinition.sqlInsertStatement)
+    val featureRules = tableDefinition.getFeatureRules?.invoke(this)
     data.forEach {
         val reportName = if (overrideReportName) it.columns["viite"] ?: report.name else report.name
         batchInsert.add(
             convertColumnsWithGeometry(it.columns)
-                .plus(tableDefinition.calculateColumns(it.columns))
+                .plus(featureRules?.calculateColumns(it.columns) ?: emptyMap())
                 .plus("reportId" to report.id)
                 .plus("reportName" to reportName)
                 .plus(params)

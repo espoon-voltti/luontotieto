@@ -46,24 +46,31 @@ class LuontotyypitTemplateTests : FullApplicationTest() {
     private val squareOverlappingHectareSquare =
         "POLYGON((25490050 6670050, 25490150 6670050, 25490150 6670150, 25490050 6670150, 25490050 6670050))"
 
+    private val moreenikivikko =
+        mapOf(
+            "paaryhma" to "Kalliot ja kivikot",
+            "luontotyyppi" to "Moreenikivikot",
+            "koko_ja_vaihtelevuus" to 0.75,
+        )
+
     private fun ecologicalStateFeature(
         polygon: String,
-        indicators: Map<String, Double> = emptyMap(),
+        overrides: Map<String, Any?> = emptyMap(),
     ): Map<String, Any?> =
         mapOf(
             "geom" to WKTReader().read(polygon),
             "vuosi" to 2026,
             "havaitsija" to "Luontoselvitys Oy",
-            "paaryhma" to "Kalliot ja kivikot",
-            "luontotyyppi" to "Turvekankaat",
+            "paaryhma" to "Itämeri",
+            "luontotyyppi" to "Haurupohjat",
             "uhanalaisuusluokka" to "Ei arvioitu",
             "lakityyppi" to "LsL",
-            "kuvaus" to "Kivikko",
+            "kuvaus" to "Haurupohja",
             "lumo_luokka" to "1",
             "ekol_tila" to 0.5,
             // The template has pinta_ala, but the area is always calculated from the geometry
             "pinta_ala" to 1234.5,
-        ) + indicators
+        ) + overrides
 
     @Test
     fun `ecological state template has the fields the surveyor fills and the specified codes`() {
@@ -150,11 +157,7 @@ class LuontotyypitTemplateTests : FullApplicationTest() {
             templateWithFeatures(
                 DocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA,
                 listOf(
-                    ecologicalStateFeature(
-                        hectareSquare,
-                        indicators =
-                            mapOf("vaatelias_lajisto" to 1.0, "koko_ja_vaihtelevuus" to 0.25),
-                    ),
+                    ecologicalStateFeature(hectareSquare, overrides = moreenikivikko),
                     ecologicalStateFeature(neighbouringTwoHectares),
                 ),
             )
@@ -196,17 +199,17 @@ class LuontotyypitTemplateTests : FullApplicationTest() {
             listOf(
                 SavedFeature(
                     paaryhma = "Kalliot ja kivikot",
-                    luontotyyppi = "Turvekankaat",
+                    luontotyyppi = "Moreenikivikot",
                     lakityyppi = "LsL",
                     viite = "Ekologisen tilan selvitys",
                     pintaAla = 1.0,
                     ekolTila = 0.5,
-                    ekolTilaAutomaattinen = 0.75,
-                    luonnonarvoHa = 0.75,
+                    ekolTilaAutomaattinen = 0.8,
+                    luonnonarvoHa = 0.8,
                 ),
                 SavedFeature(
-                    paaryhma = "Kalliot ja kivikot",
-                    luontotyyppi = "Turvekankaat",
+                    paaryhma = "Itämeri",
+                    luontotyyppi = "Haurupohjat",
                     lakityyppi = "LsL",
                     viite = "Ekologisen tilan selvitys",
                     pintaAla = 2.0,
@@ -216,6 +219,37 @@ class LuontotyypitTemplateTests : FullApplicationTest() {
                 ),
             ),
             savedFeatures,
+        )
+    }
+
+    @Test
+    fun `ecological state file with a missing indicator is rejected`() {
+        val reportId = createReport(DocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA)
+        val file =
+            templateWithFeatures(
+                DocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA,
+                listOf(
+                    ecologicalStateFeature(
+                        hectareSquare,
+                        overrides = moreenikivikko - "koko_ja_vaihtelevuus",
+                    )
+                ),
+            )
+
+        val uploadResponse =
+            uploadReportFile(reportId, DocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA, file)
+
+        assertEquals(HttpStatus.BAD_REQUEST, uploadResponse.statusCode)
+        assertEquals(
+            listOf(
+                GpkgValidationError(
+                    id = "luontotyypit_ekologinen_tila.1",
+                    column = "koko_ja_vaihtelevuus",
+                    value = "9.3.3",
+                    reason = GpkgValidationErrorReason.MISSING_INDICATOR,
+                )
+            ),
+            uploadResponse.body,
         )
     }
 

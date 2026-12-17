@@ -52,6 +52,16 @@ const fileValidationErrorToMessage = (
     return `${error.id}: ${error.column}: tyhjä arvo ei sallittu`
   } else if (error.reason === 'WRONG_TYPE') {
     return `${error.id}: ${error.column}: väärä tietotyyppi`
+  } else if (error.reason === 'INVALID_VALUE') {
+    return `${error.id}: ${error.column}: virheellinen arvo ${error.value}`
+  } else if (error.reason === 'MISSING_INDICATOR') {
+    return `${error.id}: ${error.column}: mittari puuttuu (mittaristo ${error.value})`
+  } else if (error.reason === 'UNEXPECTED_INDICATOR') {
+    return error.value
+      ? `${error.id}: ${error.column}: mittari ei kuulu luontotyypin mittaristoon ${error.value}`
+      : `${error.id}: ${error.column}: luontotyypille ei ole ekologisen tilan mittaristoa`
+  } else if (error.reason === 'AMBIGUOUS_ASSESSMENT_TYPE') {
+    return `${error.id}: mittareista ei voi päätellä luontotyypin mittaristoa (vaihtoehdot ${error.value})`
   } else if (error.reason === 'INVALID_GEOMETRY') {
     return `${error.id}: ${error.column}: virheellinen geometria, esimerkiksi itseään leikkaava kuvio`
   } else if (error.reason === 'OVERLAPPING_GEOMETRY') {

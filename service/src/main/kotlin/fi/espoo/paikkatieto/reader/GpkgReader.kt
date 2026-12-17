@@ -6,6 +6,7 @@ package fi.espoo.paikkatieto.reader
 
 import fi.espoo.luontotieto.domain.PaikkaTietoEnum
 import fi.espoo.paikkatieto.domain.Column
+import fi.espoo.paikkatieto.domain.FeatureRules
 import fi.espoo.paikkatieto.domain.TableDefinition
 import java.io.Closeable
 import java.io.File
@@ -28,6 +29,9 @@ enum class GpkgValidationErrorReason {
     INVALID_VALUE,
     INVALID_GEOMETRY,
     OVERLAPPING_GEOMETRY,
+    MISSING_INDICATOR,
+    UNEXPECTED_INDICATOR,
+    AMBIGUOUS_ASSESSMENT_TYPE,
 }
 
 data class GpkgValidationError(
@@ -45,17 +49,24 @@ data class GpkgFeature(
     fun isValid() = errors.isEmpty()
 }
 
-fun findValidationErrors(reader: GpkgReader): List<GpkgValidationError> {
+fun findValidationErrors(
+    reader: GpkgReader,
+    featureRules: FeatureRules? = null,
+): List<GpkgValidationError> {
     val tableDefinition = reader.tableDefinition
+    fun errorsOf(feature: GpkgFeature) =
+        feature.errors +
+            (featureRules?.takeIf { feature.isValid() }?.validate(feature) ?: emptyList())
+
     if (tableDefinition.overlappingGeometriesAllowed) {
-        return reader.asSequence().flatMap { it.errors }.toList()
+        return reader.asSequence().flatMap { errorsOf(it) }.toList()
     }
 
     val geometryColumn = tableDefinition.columns.first { it.kClass.isSubclassOf(Geometry::class) }
     val featureErrors = mutableListOf<GpkgValidationError>()
     val geometries = mutableListOf<IdentifiedGeometry>()
     for (feature in reader) {
-        featureErrors += feature.errors
+        featureErrors += errorsOf(feature)
         val geometry = feature.columns[geometryColumn.name]
         if (geometryColumn.kClass.isInstance(geometry)) {
             geometries += IdentifiedGeometry(feature.id, geometry as Geometry)

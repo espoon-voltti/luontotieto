@@ -485,51 +485,51 @@ CREATE TABLE luontotyypit_ekologinen_tila
     viite                       TEXT                       NOT NULL,
     selvitys_id                 UUID                       NOT NULL,
     luonnonarvo_ha              DOUBLE PRECISION           GENERATED ALWAYS AS (st_area(geom) / 10000 * ekol_tila_automaattinen) STORED,
-    ekol_tila                   DOUBLE PRECISION           NOT NULL,
-    ekol_tila_automaattinen     DOUBLE PRECISION,
+    ekol_tila                   DOUBLE PRECISION           NOT NULL CHECK ( ekol_tila BETWEEN 0 AND 1 ),
+    ekol_tila_automaattinen     DOUBLE PRECISION           CHECK ( ekol_tila_automaattinen BETWEEN 0 AND 1 ),
     ekol_tila_kuvaus            TEXT,
     ekol_tila_suositukset       TEXT,
-    vesikasvillisuus            DOUBLE PRECISION,
-    hydromorfologia             DOUBLE PRECISION,
-    pohjaelaimisto              DOUBLE PRECISION,
-    valuma_alueen_tila          DOUBLE PRECISION,
-    kasvillisuus                DOUBLE PRECISION,
-    vedenpinta                  DOUBLE PRECISION,
-    umpeenkasvu                 DOUBLE PRECISION,
-    jarvet_lahivyohyke          DOUBLE PRECISION,
-    lammet_lahivyohyke          DOUBLE PRECISION,
-    vieraslajit                 DOUBLE PRECISION,
-    vesirakentaminen            DOUBLE PRECISION,
-    lahdevaikutteinen_pa        DOUBLE PRECISION,
-    ihmistoiminta               DOUBLE PRECISION,
-    antoisuus                   DOUBLE PRECISION,
-    purkaumien_sijainti         DOUBLE PRECISION,
-    pintavesivaikutus           DOUBLE PRECISION,
-    lahiymparisto               DOUBLE PRECISION,
-    rakennepiirteet             DOUBLE PRECISION,
-    saannostely                 DOUBLE PRECISION,
-    esteettomyys                DOUBLE PRECISION,
-    virtavedet_lahivyohyke      DOUBLE PRECISION,
-    rakentaminen                DOUBLE PRECISION,
-    vesitalous                  DOUBLE PRECISION,
-    suhde_ymparistoon           DOUBLE PRECISION,
-    muu_ihmisvaikutus           DOUBLE PRECISION,
-    puusto                      DOUBLE PRECISION,
-    lahopuu                     DOUBLE PRECISION,
-    kehitysluokka               DOUBLE PRECISION,
-    jareat_puut                 DOUBLE PRECISION,
-    metsat_tulvaolosuhteet      DOUBLE PRECISION,
-    karut_morfologia            DOUBLE PRECISION,
-    ravinteiset_morfologia      DOUBLE PRECISION,
-    vaatelias_lajisto           DOUBLE PRECISION,
-    varjostus                   DOUBLE PRECISION,
-    koko_ja_vaihtelevuus        DOUBLE PRECISION,
-    perinnemaisemaluokka        DOUBLE PRECISION,
-    huom_lajisto                DOUBLE PRECISION,
-    rehevoityminen              DOUBLE PRECISION,
-    niitto_laidunnus            DOUBLE PRECISION,
-    tulvaniityt_tulvaolosuhteet DOUBLE PRECISION,
-    rantaniityt_tulvaolosuhteet DOUBLE PRECISION,
+    vesikasvillisuus            DOUBLE PRECISION           CHECK ( vesikasvillisuus BETWEEN 0 AND 1 ),
+    hydromorfologia             DOUBLE PRECISION           CHECK ( hydromorfologia BETWEEN 0 AND 1 ),
+    pohjaelaimisto              DOUBLE PRECISION           CHECK ( pohjaelaimisto BETWEEN 0 AND 1 ),
+    valuma_alueen_tila          DOUBLE PRECISION           CHECK ( valuma_alueen_tila BETWEEN 0 AND 1 ),
+    kasvillisuus                DOUBLE PRECISION           CHECK ( kasvillisuus BETWEEN 0 AND 1 ),
+    vedenpinta                  DOUBLE PRECISION           CHECK ( vedenpinta BETWEEN 0 AND 1 ),
+    umpeenkasvu                 DOUBLE PRECISION           CHECK ( umpeenkasvu BETWEEN 0 AND 1 ),
+    jarvet_lahivyohyke          DOUBLE PRECISION           CHECK ( jarvet_lahivyohyke BETWEEN 0 AND 1 ),
+    lammet_lahivyohyke          DOUBLE PRECISION           CHECK ( lammet_lahivyohyke BETWEEN 0 AND 1 ),
+    vieraslajit                 DOUBLE PRECISION           CHECK ( vieraslajit BETWEEN 0 AND 1 ),
+    vesirakentaminen            DOUBLE PRECISION           CHECK ( vesirakentaminen BETWEEN 0 AND 1 ),
+    lahdevaikutteinen_pa        DOUBLE PRECISION           CHECK ( lahdevaikutteinen_pa BETWEEN 0 AND 1 ),
+    ihmistoiminta               DOUBLE PRECISION           CHECK ( ihmistoiminta BETWEEN 0 AND 1 ),
+    antoisuus                   DOUBLE PRECISION           CHECK ( antoisuus BETWEEN 0 AND 1 ),
+    purkaumien_sijainti         DOUBLE PRECISION           CHECK ( purkaumien_sijainti BETWEEN 0 AND 1 ),
+    pintavesivaikutus           DOUBLE PRECISION           CHECK ( pintavesivaikutus BETWEEN 0 AND 1 ),
+    lahiymparisto               DOUBLE PRECISION           CHECK ( lahiymparisto BETWEEN 0 AND 1 ),
+    rakennepiirteet             DOUBLE PRECISION           CHECK ( rakennepiirteet BETWEEN 0 AND 1 ),
+    saannostely                 DOUBLE PRECISION           CHECK ( saannostely BETWEEN 0 AND 1 ),
+    esteettomyys                DOUBLE PRECISION           CHECK ( esteettomyys BETWEEN 0 AND 1 ),
+    virtavedet_lahivyohyke      DOUBLE PRECISION           CHECK ( virtavedet_lahivyohyke BETWEEN 0 AND 1 ),
+    rakentaminen                DOUBLE PRECISION           CHECK ( rakentaminen BETWEEN 0 AND 1 ),
+    vesitalous                  DOUBLE PRECISION           CHECK ( vesitalous BETWEEN 0 AND 1 ),
+    suhde_ymparistoon           DOUBLE PRECISION           CHECK ( suhde_ymparistoon BETWEEN 0 AND 1 ),
+    muu_ihmisvaikutus           DOUBLE PRECISION           CHECK ( muu_ihmisvaikutus BETWEEN 0 AND 1 ),
+    puusto                      DOUBLE PRECISION           CHECK ( puusto BETWEEN 0 AND 1 ),
+    lahopuu                     DOUBLE PRECISION           CHECK ( lahopuu BETWEEN 0 AND 1 ),
+    kehitysluokka               DOUBLE PRECISION           CHECK ( kehitysluokka BETWEEN 0 AND 1 ),
+    jareat_puut                 DOUBLE PRECISION           CHECK ( jareat_puut BETWEEN 0 AND 1 ),
+    metsat_tulvaolosuhteet      DOUBLE PRECISION           CHECK ( metsat_tulvaolosuhteet BETWEEN 0 AND 1 ),
+    karut_morfologia            DOUBLE PRECISION           CHECK ( karut_morfologia BETWEEN 0 AND 1 ),
+    ravinteiset_morfologia      DOUBLE PRECISION           CHECK ( ravinteiset_morfologia BETWEEN 0 AND 1 ),
+    vaatelias_lajisto           DOUBLE PRECISION           CHECK ( vaatelias_lajisto BETWEEN 0 AND 1 ),
+    varjostus                   DOUBLE PRECISION           CHECK ( varjostus BETWEEN 0 AND 1 ),
+    koko_ja_vaihtelevuus        DOUBLE PRECISION           CHECK ( koko_ja_vaihtelevuus BETWEEN 0 AND 1 ),
+    perinnemaisemaluokka        DOUBLE PRECISION           CHECK ( perinnemaisemaluokka BETWEEN 0 AND 1 ),
+    huom_lajisto                DOUBLE PRECISION           CHECK ( huom_lajisto BETWEEN 0 AND 1 ),
+    rehevoityminen              DOUBLE PRECISION           CHECK ( rehevoityminen BETWEEN 0 AND 1 ),
+    niitto_laidunnus            DOUBLE PRECISION           CHECK ( niitto_laidunnus BETWEEN 0 AND 1 ),
+    tulvaniityt_tulvaolosuhteet DOUBLE PRECISION           CHECK ( tulvaniityt_tulvaolosuhteet BETWEEN 0 AND 1 ),
+    rantaniityt_tulvaolosuhteet DOUBLE PRECISION           CHECK ( rantaniityt_tulvaolosuhteet BETWEEN 0 AND 1 ),
     geom                        geometry(POLYGON, 3879)    NOT NULL
 );
 
@@ -554,47 +554,47 @@ COMMENT ON COLUMN luontotyypit_ekologinen_tila.viite IS 'Viite; viittaus selvity
 COMMENT ON COLUMN luontotyypit_ekologinen_tila.selvitys_id IS 'Selvityksen tunniste Luontotietoportaalissa. Täytetään automaattisesti.';
 COMMENT ON COLUMN luontotyypit_ekologinen_tila.luonnonarvo_ha IS 'Luonnonarvohehtaarit: pinta_ala * ekol_tila_automaattinen. Lasketaan automaattisesti.';
 COMMENT ON COLUMN luontotyypit_ekologinen_tila.ekol_tila IS 'Selvityksen tekijän ilmoittama ekologisen tilan arvo.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.ekol_tila_automaattinen IS 'Mittarien arvoista laskettu ekologisen tilan arvo: (2 * ensisijaisten mittarien arvojen summa + toissijaisten mittarien arvojen summa) / (2 * ensisijaisten mittarien lukumäärä + toissijaisten mittarien lukumäärä). Lasketaan automaattisesti, kun kuviolle on annettu täsmälleen yhden arviointityypin mittarit. Muuten tyhjä.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.ekol_tila_automaattinen IS 'Mittarien arvoista laskettu ekologisen tilan arvo: (2 * ensisijaisten mittarien arvojen summa + toissijaisten mittarien arvojen summa) / (2 * ensisijaisten mittarien lukumäärä + toissijaisten mittarien lukumäärä). Mittaristo määräytyy luontotyypistä ja annetuista mittareista (Syke: Luontotyyppien ekologisen tilan arviointi ekologisessa kompensaatiossa 2025). Pyöristetään kymmenykseen. Tyhjä, jos luontotyypille ei ole mittaristoa.';
 COMMENT ON COLUMN luontotyypit_ekologinen_tila.ekol_tila_kuvaus IS 'Sanallinen kuvaus ekologisesta tilasta.';
 COMMENT ON COLUMN luontotyypit_ekologinen_tila.ekol_tila_suositukset IS 'Suositukset ekologisen tilan parantamiseksi.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.vesikasvillisuus IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.hydromorfologia IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.pohjaelaimisto IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.valuma_alueen_tila IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.kasvillisuus IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.vedenpinta IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.umpeenkasvu IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.jarvet_lahivyohyke IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.lammet_lahivyohyke IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.vieraslajit IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.vesirakentaminen IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.lahdevaikutteinen_pa IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.ihmistoiminta IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.antoisuus IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.purkaumien_sijainti IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.pintavesivaikutus IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.lahiymparisto IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.rakennepiirteet IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.saannostely IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.esteettomyys IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.virtavedet_lahivyohyke IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.rakentaminen IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.vesitalous IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.suhde_ymparistoon IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.muu_ihmisvaikutus IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.puusto IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.lahopuu IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.kehitysluokka IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.jareat_puut IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.metsat_tulvaolosuhteet IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.karut_morfologia IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.ravinteiset_morfologia IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.vaatelias_lajisto IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.varjostus IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.koko_ja_vaihtelevuus IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.perinnemaisemaluokka IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.huom_lajisto IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.rehevoityminen IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.niitto_laidunnus IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.tulvaniityt_tulvaolosuhteet IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
-COMMENT ON COLUMN luontotyypit_ekologinen_tila.rantaniityt_tulvaolosuhteet IS 'Ekologisen tilan mittarin arvo. Annetaan, jos mittari kuuluu kuvion arviointityyppiin.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.vesikasvillisuus IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.hydromorfologia IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.pohjaelaimisto IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.valuma_alueen_tila IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.kasvillisuus IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.vedenpinta IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.umpeenkasvu IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.jarvet_lahivyohyke IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.lammet_lahivyohyke IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.vieraslajit IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.vesirakentaminen IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.lahdevaikutteinen_pa IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.ihmistoiminta IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.antoisuus IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.purkaumien_sijainti IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.pintavesivaikutus IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.lahiymparisto IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.rakennepiirteet IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.saannostely IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.esteettomyys IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.virtavedet_lahivyohyke IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.rakentaminen IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.vesitalous IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.suhde_ymparistoon IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.muu_ihmisvaikutus IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.puusto IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.lahopuu IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.kehitysluokka IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.jareat_puut IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.metsat_tulvaolosuhteet IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.karut_morfologia IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.ravinteiset_morfologia IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.vaatelias_lajisto IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.varjostus IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.koko_ja_vaihtelevuus IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.perinnemaisemaluokka IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.huom_lajisto IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.rehevoityminen IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.niitto_laidunnus IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.tulvaniityt_tulvaolosuhteet IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
+COMMENT ON COLUMN luontotyypit_ekologinen_tila.rantaniityt_tulvaolosuhteet IS 'Ekologisen tilan mittarin tilaluokka 0-1. Annetaan, jos mittari kuuluu kuvion luontotyypin mittaristoon.';
