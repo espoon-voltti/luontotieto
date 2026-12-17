@@ -24,11 +24,12 @@ import fi.espoo.luontotieto.ses.Email
 import fi.espoo.luontotieto.ses.SESEmailClient
 import fi.espoo.paikkatieto.domain.TableDefinition
 import fi.espoo.paikkatieto.domain.deletePaikkatieto
-import fi.espoo.paikkatieto.domain.getEnumRange
+import fi.espoo.paikkatieto.domain.getCodedValues
 import fi.espoo.paikkatieto.domain.insertPaikkatieto
 import fi.espoo.paikkatieto.domain.updateAluerajausLuontoselvitystilausSelvitysTila
 import fi.espoo.paikkatieto.reader.GpkgReader
 import fi.espoo.paikkatieto.reader.GpkgValidationError
+import fi.espoo.paikkatieto.reader.findValidationErrors
 import fi.espoo.paikkatieto.writer.GpkgWriter
 import java.io.File
 import java.io.IOException
@@ -107,6 +108,10 @@ class ReportController {
 
         val errors =
             tableDefinition?.let { td ->
+                val featureRules =
+                    td.getFeatureRules?.let { getRules ->
+                        paikkatietoJdbi.inTransactionUnchecked { ptx -> getRules(ptx) }
+                    }
                 val tmpGpkgFile = kotlin.io.path.createTempFile(fileName)
                 file.transferTo(tmpGpkgFile)
                 val gpkgReader: GpkgReader
@@ -117,7 +122,7 @@ class ReportController {
                     throw BadRequest("Invalid GeoPackage file: ${file.originalFilename}")
                 }
 
-                gpkgReader.use { reader -> reader.asSequence().flatMap { it.errors }.toList() }
+                gpkgReader.use { reader -> findValidationErrors(reader, featureRules) }
             } ?: emptyList()
 
         if (errors.isEmpty()) {
@@ -461,7 +466,7 @@ class ReportController {
         val tableDefinition = documentType.tableDefinition ?: throw NotFound()
         val file =
             GpkgWriter.write(tableDefinition) { column ->
-                    paikkatietoJdbi.inTransactionUnchecked { tx -> tx.getEnumRange(column) }
+                    paikkatietoJdbi.inTransactionUnchecked { tx -> tx.getCodedValues(column) }
                 }
                 ?.takeIf { Files.size(it) > 0 } ?: throw NotFound()
 

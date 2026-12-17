@@ -1,0 +1,16 @@
+<layer>
+  <name>luontotyypit_ekologinen_tila</name>
+  <id>LayerInfoImpl--2f6c1e8b:1a279d25032:-7ffe</id>
+  <type>VECTOR</type>
+  <defaultStyle>
+    <id>StyleInfoImpl--3bd8cec9:18ef552d955:-7ffe</id>
+  </defaultStyle>
+  <resource class="featureType">
+    <id>FeatureTypeInfoImpl--2f6c1e8b:1a279d25032:-7fff</id>
+  </resource>
+  <attribution>
+    <logoWidth>0</logoWidth>
+    <logoHeight>0</logoHeight>
+  </attribution>
+  <dateCreated>2026-12-15 13:09:15.000 UTC</dateCreated>
+</layer>

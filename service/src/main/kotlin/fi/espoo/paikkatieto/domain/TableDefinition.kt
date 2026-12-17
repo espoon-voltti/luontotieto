@@ -6,6 +6,7 @@ package fi.espoo.paikkatieto.domain
 
 import fi.espoo.luontotieto.domain.Order
 import fi.espoo.luontotieto.domain.Report
+import fi.espoo.luontotieto.domain.getPaikkaTietoEnums
 import fi.espoo.paikkatieto.reader.GpkgFeature
 import fi.espoo.paikkatieto.reader.GpkgValidationError
 import fi.espoo.paikkatieto.reader.GpkgValidationErrorReason
@@ -26,11 +27,14 @@ data class Column(
     val kClass: KClass<out Any>,
     val isNullable: Boolean = false,
     val sqlType: String? = null,
+    val valueListTable: String? = null,
 ) {
+    val valueListName: String? = sqlType ?: valueListTable
+
     fun validate(
         id: String,
         value: Any?,
-        allowedValues: List<String> = emptyList(),
+        allowedValues: Collection<String> = emptyList(),
     ): GpkgValidationError? =
         when {
             value == null && !isNullable ->
@@ -75,6 +79,8 @@ enum class TableDefinition(
     val layerName: String,
     val sqlInsertStatement: String,
     val columns: List<Column>,
+    val overlappingGeometriesAllowed: Boolean = true,
+    val getFeatureRules: ((Handle) -> FeatureRules)? = null,
 ) {
     ALUERAJAUS_LUONTOSELVITYSTILAUS(
         layerName = "aluerajaus_luontoselvitystilaus",
@@ -341,7 +347,71 @@ enum class TableDefinition(
                     isNullable = true,
                     sqlType = "natura_edustavuus_luokka",
                 ),
+                Column(
+                    name = "lakityyppi",
+                    kClass = String::class,
+                    isNullable = true,
+                    valueListTable = "valintalista_lakityyppi",
+                ),
             ),
+    ),
+    LUONTOTYYPIT_EKOLOGINEN_TILA(
+        layerName = "luontotyypit_ekologinen_tila",
+        sqlInsertStatement = SQL_INSERT_LUONTOTYYPIT_EKOLOGINEN_TILA,
+        columns =
+            listOf(
+                Column(name = "geom", kClass = Polygon::class),
+                Column(name = "vuosi", kClass = Int::class),
+                Column(name = "havaitsija", kClass = String::class),
+                Column(name = "nimi", kClass = String::class, isNullable = true),
+                Column(
+                    name = "paaryhma",
+                    kClass = String::class,
+                    valueListTable = "valintalista_ekologinen_tila_paaryhma",
+                ),
+                Column(
+                    name = "luontotyyppi",
+                    kClass = String::class,
+                    valueListTable = "valintalista_ekologinen_tila_luontotyyppi",
+                ),
+                Column(
+                    name = "uhanalaisuusluokka",
+                    kClass = String::class,
+                    sqlType = "IUCN_luokka_luontotyypit",
+                ),
+                Column(
+                    name = "edustavuus",
+                    kClass = String::class,
+                    isNullable = true,
+                    sqlType = "edustavuus_luokka",
+                ),
+                Column(
+                    name = "lakityyppi",
+                    kClass = String::class,
+                    isNullable = true,
+                    valueListTable = "valintalista_lakityyppi",
+                ),
+                Column(name = "kuvaus", kClass = String::class),
+                Column(name = "lisatieto", kClass = String::class, isNullable = true),
+                Column(name = "ominaislajit", kClass = String::class, isNullable = true),
+                Column(name = "uhanalaiset_lajit", kClass = String::class, isNullable = true),
+                Column(
+                    name = "lumo_luokka",
+                    kClass = String::class,
+                    sqlType = "luontotyyppi_lumo_luokka",
+                ),
+                // Do not write pinta_ala to DB. Keep it only in the template.
+                Column(name = "pinta_ala", kClass = Double::class, isNullable = true),
+                Column(name = "ekol_tila", kClass = Double::class),
+                Column(name = "ekol_tila_kuvaus", kClass = String::class, isNullable = true),
+                Column(name = "ekol_tila_suositukset", kClass = String::class, isNullable = true),
+            ) +
+                ECOLOGICAL_STATE_INDICATORS.map { indicator ->
+                    Column(name = indicator, kClass = Double::class, isNullable = true)
+                } +
+                Column(name = "viite", kClass = String::class, isNullable = true),
+        overlappingGeometriesAllowed = false,
+        getFeatureRules = Handle::getEcologicalStateRules,
     ),
     EKOYHTEYDET_ALUEET(
         layerName = "ekoyhteydet_alueet",
@@ -432,7 +502,13 @@ enum class TableDefinition(
                 Column(name = "havaitsija", kClass = String::class),
                 Column(name = "viite", kClass = String::class, isNullable = true),
             ),
-    ),
+    );
+
+    companion object {
+        val valueListTables: List<String> by lazy {
+            entries.flatMap { it.columns }.mapNotNull { it.valueListTable }.distinct()
+        }
+    }
 }
 
 fun Handle.insertPaikkatieto(
@@ -443,10 +519,12 @@ fun Handle.insertPaikkatieto(
     overrideReportName: Boolean = false,
 ): Array<Int> {
     val batchInsert = prepareBatch(tableDefinition.sqlInsertStatement)
+    val featureRules = tableDefinition.getFeatureRules?.invoke(this)
     data.forEach {
         val reportName = if (overrideReportName) it.columns["viite"] ?: report.name else report.name
         batchInsert.add(
             convertColumnsWithGeometry(it.columns)
+                .plus(featureRules?.calculateColumns(it.columns) ?: emptyMap())
                 .plus("reportId" to report.id)
                 .plus("reportName" to reportName)
                 .plus(params)
@@ -884,7 +962,8 @@ private const val SQL_INSERT_LUONTOTYYPIT_ALUEET =
         selvitys_id,
         geom,
         natura_luontotyyppi,
-        natura_edustavuus
+        natura_edustavuus,
+        lakityyppi
     )
     VALUES (
         :vuosi,
@@ -904,7 +983,59 @@ private const val SQL_INSERT_LUONTOTYYPIT_ALUEET =
         :reportId,
         ST_GeomFromWKB(:geom, 3879),
         :natura_luontotyyppi,
-        :natura_edustavuus::natura_edustavuus_luokka
+        :natura_edustavuus::natura_edustavuus_luokka,
+        :lakityyppi
+    )
+    RETURNING id
+    """
+
+private val SQL_INSERT_LUONTOTYYPIT_EKOLOGINEN_TILA =
+    """
+    INSERT INTO luontotyypit_ekologinen_tila (
+        vuosi,
+        havaitsija,
+        nimi,
+        paaryhma,
+        luontotyyppi,
+        uhanalaisuusluokka,
+        edustavuus,
+        lakityyppi,
+        kuvaus,
+        lisatieto,
+        ominaislajit,
+        uhanalaiset_lajit,
+        lumo_luokka,
+        viite,
+        selvitys_id,
+        ekol_tila,
+        ekol_tila_automaattinen,
+        ekol_tila_kuvaus,
+        ekol_tila_suositukset,
+        ${ECOLOGICAL_STATE_INDICATORS.joinToString(", ")},
+        geom
+    )
+    VALUES (
+        :vuosi,
+        :havaitsija,
+        :nimi,
+        :paaryhma,
+        :luontotyyppi,
+        :uhanalaisuusluokka::"IUCN_luokka_luontotyypit",
+        :edustavuus::edustavuus_luokka,
+        :lakityyppi,
+        :kuvaus,
+        :lisatieto,
+        :ominaislajit,
+        :uhanalaiset_lajit,
+        :lumo_luokka::luontotyyppi_lumo_luokka,
+        :reportName,
+        :reportId,
+        :ekol_tila,
+        :ekol_tila_automaattinen,
+        :ekol_tila_kuvaus,
+        :ekol_tila_suositukset,
+        ${ECOLOGICAL_STATE_INDICATORS.joinToString(", ") { ":$it" }},
+        ST_GeomFromWKB(:geom, 3879)
     )
     RETURNING id
     """
@@ -1044,11 +1175,15 @@ private const val SQL_INSERT_VIERASLAJIT_PISTEET =
     RETURNING id
     """
 
-fun Handle.getEnumRange(column: Column): List<String>? =
-    column.sqlType?.let { sqlType ->
-        createQuery("""SELECT unnest(enum_range(NULL::"$sqlType"))::text""")
-            .mapTo(String::class)
-            .list()
+data class CodedValue(val code: Int, val label: String)
+
+fun Handle.getCodedValues(column: Column): List<CodedValue>? =
+    column.valueListName?.let { valueListName ->
+        getPaikkaTietoEnums()
+            .filter { it.name == valueListName }
+            .sortedBy { it.code }
+            .map { CodedValue(it.code, it.value) }
+            .ifEmpty { null }
     }
 
 private fun convertColumnsWithGeometry(map: Map<String, Any?>): Map<String, Any?> =
