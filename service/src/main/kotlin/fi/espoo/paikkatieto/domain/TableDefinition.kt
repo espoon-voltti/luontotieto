@@ -6,6 +6,7 @@ package fi.espoo.paikkatieto.domain
 
 import fi.espoo.luontotieto.domain.Order
 import fi.espoo.luontotieto.domain.Report
+import fi.espoo.luontotieto.domain.getPaikkaTietoEnums
 import fi.espoo.paikkatieto.reader.GpkgFeature
 import fi.espoo.paikkatieto.reader.GpkgValidationError
 import fi.espoo.paikkatieto.reader.GpkgValidationErrorReason
@@ -33,7 +34,7 @@ data class Column(
     fun validate(
         id: String,
         value: Any?,
-        allowedValues: List<String> = emptyList(),
+        allowedValues: Collection<String> = emptyList(),
     ): GpkgValidationError? =
         when {
             value == null && !isNullable ->
@@ -1176,27 +1177,14 @@ private const val SQL_INSERT_VIERASLAJIT_PISTEET =
 
 data class CodedValue(val code: Int, val label: String)
 
-fun Handle.getCodedValues(column: Column): List<CodedValue>? {
-    val codedValuesQuery =
-        when {
-            column.sqlType != null ->
-                """
-                SELECT (ordinal - 1)::int AS code, label::text AS label
-                FROM unnest(enum_range(NULL::"${column.sqlType}")) WITH ORDINALITY AS enum_value(label, ordinal)
-                ORDER BY ordinal
-                """
-
-            column.valueListTable != null ->
-                """
-                SELECT kokonaislukuarvo AS code, nimi AS label
-                FROM ${column.valueListTable}
-                ORDER BY kokonaislukuarvo
-                """
-
-            else -> return null
-        }
-    return createQuery(codedValuesQuery).mapTo<CodedValue>().list()
-}
+fun Handle.getCodedValues(column: Column): List<CodedValue>? =
+    column.valueListName?.let { valueListName ->
+        getPaikkaTietoEnums()
+            .filter { it.name == valueListName }
+            .sortedBy { it.code }
+            .map { CodedValue(it.code, it.value) }
+            .ifEmpty { null }
+    }
 
 private fun convertColumnsWithGeometry(map: Map<String, Any?>): Map<String, Any?> =
     map.mapValues { (_, value) ->

@@ -61,7 +61,7 @@ const fileValidationErrorToMessage = (
       ? `${error.id}: ${error.column}: mittari ei kuulu luontotyypin mittaristoon ${error.value}`
       : `${error.id}: ${error.column}: luontotyypille ei ole ekologisen tilan mittaristoa`
   } else if (error.reason === 'AMBIGUOUS_ASSESSMENT_TYPE') {
-    return `${error.id}: mittareista ei voi päätellä luontotyypin mittaristoa (vaihtoehdot ${error.value})`
+    return `${error.id}: luontotyypin mittaristoa ei voi päätellä (vaihtoehdot ${error.value}), valitse tarkempi luontotyyppi tai tarkista mittarit`
   } else if (error.reason === 'INVALID_GEOMETRY') {
     return `${error.id}: ${error.column}: virheellinen geometria, esimerkiksi itseään leikkaava kuvio`
   } else if (error.reason === 'OVERLAPPING_GEOMETRY') {

@@ -268,12 +268,10 @@ data class EcologicalStateAssessmentType(
     fun ecologicalState(indicatorValues: Map<String, Double>): Double {
         val weightedSum =
             indicatorValues.entries.sumOf { (indicator, value) ->
-                indicators.getValue(indicator).weight * value
+                BigDecimal.valueOf(value) * BigDecimal(indicators.getValue(indicator).weight)
             }
         val totalWeight = indicatorValues.keys.sumOf { indicators.getValue(it).weight }
-        return BigDecimal.valueOf(weightedSum / totalWeight)
-            .setScale(1, RoundingMode.HALF_UP)
-            .toDouble()
+        return weightedSum.divide(BigDecimal(totalWeight), 1, RoundingMode.HALF_UP).toDouble()
     }
 }
 
@@ -348,7 +346,7 @@ val ECOLOGICAL_STATE_ASSESSMENT_TYPES =
             alternativeIndicators = KALLIOIDEN_MORFOLOGIA,
         ),
         assessmentType("9.3.3", listOf("K05"), notAssessed = setOf("vaatelias_lajisto")),
-        assessmentType("9.3.3", listOf("K03.05")),
+        assessmentType("9.3.3", listOf("K03.05", "K05.07.02", "K05.08.02", "K05.08.03")),
         assessmentType("10.3.1", PERINNEBIOTOOPIT),
         assessmentType("10.3.2", listOf("P01", "P02", "P03", "P04", "P05", "P07", "P09")),
         assessmentType("10.3.3", listOf("P10", "P11", "P12")),

@@ -49,6 +49,9 @@ class EcologicalStateTest {
                 "Karut kalliotierasammalkalliot" to "K01.04",
                 "Moreenikivikot" to "K05.06",
                 "Haurupohjat" to "I01.01",
+                "Metsien erikoistyypit" to "M03",
+                "Kalkkisiirtolohkareet" to "K05.08.02",
+                "Karut valoisat kalliojyrkänteet" to "K01.06",
             )
         )
 
@@ -187,21 +190,59 @@ class EcologicalStateTest {
         )
     }
 
+    // A main group whose subtypes have different indicator sets cannot be assessed as such
+    private val habitatTypeGroupsWithSeveralIndicatorSets = setOf("M03")
+
     @Test
     fun `each indicator set of a habitat type is recognised from its indicators`() {
         for (assessmentType in ECOLOGICAL_STATE_ASSESSMENT_TYPES) {
             val indicators =
                 assessmentType.requiredIndicators + assessmentType.alternativeIndicators.take(1)
-            for (habitatTypeCode in assessmentType.habitatTypeCodes) {
-                val assessment = assessEcologicalState(habitatTypeCode, indicators)
-                if (assessment !is EcologicalStateAssessment.AmbiguousAssessmentType) {
-                    assertIs<EcologicalStateAssessment.Assessed>(
-                        assessment,
-                        "$habitatTypeCode ${assessmentType.code}",
-                    )
-                }
+            for (habitatTypeCode in
+                assessmentType.habitatTypeCodes - habitatTypeGroupsWithSeveralIndicatorSets) {
+                assertIs<EcologicalStateAssessment.Assessed>(
+                    assessEcologicalState(habitatTypeCode, indicators),
+                    "$habitatTypeCode ${assessmentType.code}",
+                )
             }
         }
+    }
+
+    @Test
+    fun `special forest types are assessed only by their subtype`() {
+        assertEquals(
+            listOf(
+                error(
+                    "luontotyyppi",
+                    "8.3.1, 8.3.2",
+                    GpkgValidationErrorReason.AMBIGUOUS_ASSESSMENT_TYPE,
+                )
+            ),
+            rules.validate(feature("Metsien erikoistyypit", tuoreKangas)),
+        )
+    }
+
+    @Test
+    fun `calcareous and serpentine boulder fields assess demanding species`() {
+        val kivikko = mapOf("koko_ja_vaihtelevuus" to 0.4)
+
+        assertEquals(
+            0.7,
+            ecologicalStateOf("Kalkkisiirtolohkareet", kivikko + ("vaatelias_lajisto" to 0.8)),
+        )
+        assertEquals(
+            listOf(
+                error("vaatelias_lajisto", "9.3.3", GpkgValidationErrorReason.MISSING_INDICATOR)
+            ),
+            rules.validate(feature("Kalkkisiirtolohkareet", kivikko)),
+        )
+    }
+
+    @Test
+    fun `rounding is decimal`() {
+        val kallio = mapOf("kasvillisuus" to 0.6, "karut_morfologia" to 0.7)
+
+        assertEquals(0.7, ecologicalStateOf("Karut valoisat kalliojyrkänteet", kallio))
     }
 
     @Test

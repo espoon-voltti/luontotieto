@@ -108,6 +108,10 @@ class ReportController {
 
         val errors =
             tableDefinition?.let { td ->
+                val featureRules =
+                    td.getFeatureRules?.let { getRules ->
+                        paikkatietoJdbi.inTransactionUnchecked { ptx -> getRules(ptx) }
+                    }
                 val tmpGpkgFile = kotlin.io.path.createTempFile(fileName)
                 file.transferTo(tmpGpkgFile)
                 val gpkgReader: GpkgReader
@@ -118,10 +122,6 @@ class ReportController {
                     throw BadRequest("Invalid GeoPackage file: ${file.originalFilename}")
                 }
 
-                val featureRules =
-                    td.getFeatureRules?.let { getRules ->
-                        paikkatietoJdbi.inTransactionUnchecked { ptx -> getRules(ptx) }
-                    }
                 gpkgReader.use { reader -> findValidationErrors(reader, featureRules) }
             } ?: emptyList()
 

@@ -100,7 +100,13 @@ class GpkgReader(
 ) : Iterator<GpkgFeature>, Closeable {
     private lateinit var gpkg: GeoPackage
     private var reader: SimpleFeatureReader
-    private val valueListsByName = validEnums.groupBy { it.name }
+    private val valuesByCodeByValueList =
+        validEnums
+            .groupBy { it.name }
+            .mapValues { (_, values) -> values.associate { it.code to it.value } }
+    private val allowedValuesByValueList = valuesByCodeByValueList.mapValues { (_, valuesByCode) ->
+        valuesByCode.values.toSet()
+    }
 
     init {
         try {
@@ -135,7 +141,7 @@ class GpkgReader(
                 } else {
                     Pair(
                         column.name,
-                        getAttribute(column.name, gpkgFeature, valueListOf(column)),
+                        getAttribute(column.name, gpkgFeature, valuesByCodeOf(column)),
                     )
                 }
             }
@@ -143,31 +149,34 @@ class GpkgReader(
         val errors =
             tableDefinition.columns.mapNotNull { column ->
                 val isGeometryColumn = column.kClass.isSubclassOf(Geometry::class)
-                val valueList = valueListOf(column)
                 val attr =
                     if (isGeometryColumn) {
                         gpkgFeature.getAttribute(column.name) ?: gpkgFeature.defaultGeometry
                     } else {
-                        getAttribute(column.name, gpkgFeature, valueList)
+                        getAttribute(column.name, gpkgFeature, valuesByCodeOf(column))
                     }
 
-                column.validate(gpkgFeature.id, attr, valueList.map { it.value })
+                column.validate(
+                    gpkgFeature.id,
+                    attr,
+                    allowedValuesByValueList[column.valueListName] ?: emptySet(),
+                )
             }
 
         return GpkgFeature(id = gpkgFeature.id, columns = columns, errors = errors)
     }
 
-    private fun valueListOf(column: Column): List<PaikkaTietoEnum> =
-        valueListsByName[column.valueListName] ?: emptyList()
+    private fun valuesByCodeOf(column: Column): Map<Int, String> =
+        valuesByCodeByValueList[column.valueListName] ?: emptyMap()
 
     private fun getAttribute(
         column: String,
         gpkgFeature: SimpleFeature,
-        valueList: List<PaikkaTietoEnum>,
+        valuesByCode: Map<Int, String>,
     ): Any? =
         gpkgFeature.getAttribute(column).let { attribute ->
             if (attribute is Int) {
-                valueList.firstOrNull { it.code == attribute }?.value ?: attribute
+                valuesByCode[attribute] ?: attribute
             } else {
                 attribute
             }
