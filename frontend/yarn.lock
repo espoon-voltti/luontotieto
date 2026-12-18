@@ -4148,7 +4148,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-focus-lock: "npm:2.13.7"
     react-router-dom: "npm:7.18.7"
-    react-tag-autocomplete: "npm:7.5.1"
+    react-tag-autocomplete: "npm:7.5.2"
     react-textarea-autosize: "npm:8.5.9"
     style-loader: "npm:4.0.0"
     styled-components: "npm:6.7.0"
@@ -5175,12 +5175,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-tag-autocomplete@npm:7.5.1":
-  version: 7.5.1
-  resolution: "react-tag-autocomplete@npm:7.5.1"
+"react-tag-autocomplete@npm:7.5.2":
+  version: 7.5.2
+  resolution: "react-tag-autocomplete@npm:7.5.2"
   peerDependencies:
     react: ^18.0.0 || ^19.0.0
-  checksum: 10/8cb002cb726868be5e5b85d4081d3071ffd3994487c0018a1389187cfbed86715db221674643201af24d8f73756dba07d915ff0d376bde2690d04dda311dd3f0
+  checksum: 10/3ca22777ab5f56fc68d7dd9b078e4d00390ea5de2ffda1955b004e1f46d92a34f3ace56df7c56b057c3b3fb3d2b907ba4cd4e2eabc940dc3225966def450aaca
   languageName: node
   linkType: hard
 
