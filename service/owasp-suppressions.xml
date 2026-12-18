@@ -13,8 +13,13 @@ SPDX-License-Identifier: LGPL-2.1-or-later
         <cve>CVE-2026-25477</cve>
         <cve>CVE-2026-21853</cve>
     </suppress>
-    <suppress until="2026-11-01Z">
-        <notes>Kotlin build tooling; 2.4.10 is the latest stable release.</notes>
+    <suppress until="2027-03-01Z">
+        <notes>
+            Kotlin build tooling only, nothing on the service's runtime classpath.
+            The ktfmt and ktlint classpaths are pinned to kotlin-compiler-embeddable
+            2.4.10 in build.gradle.kts, and the Kotlin 2.5.0 Gradle plugin resolves
+            kotlin-build-tools-impl 2.4.0 for kotlinAbiValidationCompatClasspath.
+        </notes>
         <cpe>cpe:/a:jetbrains:kotlin</cpe>
         <cve>CVE-2026-53914</cve>
     </suppress>
