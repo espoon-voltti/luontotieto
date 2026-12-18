@@ -5,7 +5,7 @@
 
 ARG NGINX_VERSION=1.31.11
 
-FROM node:26.15.0-bookworm-slim AS builder
+FROM node:26.15.1-bookworm-slim AS builder
 
 ARG CACHE_BUST=none
 # Node 25+ no longer bundles corepack
