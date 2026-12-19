@@ -5,7 +5,7 @@
 [versions]
 aws = "2.61.1"
 bouncycastle = "1.87"
-flyway = "13.13.0"
+flyway = "13.15.0"
 fuel = "2.3.1"
 hikaricp = "7.1.0"
 httpclient = "4.5.14"
