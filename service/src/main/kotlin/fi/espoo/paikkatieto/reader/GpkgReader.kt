@@ -5,6 +5,8 @@
 package fi.espoo.paikkatieto.reader
 
 import fi.espoo.luontotieto.domain.PaikkaTietoEnum
+import fi.espoo.paikkatieto.domain.Column
+import fi.espoo.paikkatieto.domain.FeatureRules
 import fi.espoo.paikkatieto.domain.TableDefinition
 import java.io.Closeable
 import java.io.File
@@ -25,6 +27,11 @@ enum class GpkgValidationErrorReason {
     IS_NULL,
     WRONG_TYPE,
     INVALID_VALUE,
+    INVALID_GEOMETRY,
+    OVERLAPPING_GEOMETRY,
+    MISSING_INDICATOR,
+    UNEXPECTED_INDICATOR,
+    AMBIGUOUS_ASSESSMENT_TYPE,
 }
 
 data class GpkgValidationError(
@@ -34,8 +41,56 @@ data class GpkgValidationError(
     val reason: GpkgValidationErrorReason,
 )
 
-data class GpkgFeature(val columns: Map<String, Any?>, val errors: List<GpkgValidationError>) {
+data class GpkgFeature(
+    val id: String,
+    val columns: Map<String, Any?>,
+    val errors: List<GpkgValidationError>,
+) {
     fun isValid() = errors.isEmpty()
+}
+
+fun findValidationErrors(
+    reader: GpkgReader,
+    featureRules: FeatureRules? = null,
+): List<GpkgValidationError> {
+    val tableDefinition = reader.tableDefinition
+    fun errorsOf(feature: GpkgFeature) =
+        feature.errors +
+            (featureRules?.takeIf { feature.isValid() }?.validate(feature) ?: emptyList())
+
+    if (tableDefinition.overlappingGeometriesAllowed) {
+        return reader.asSequence().flatMap { errorsOf(it) }.toList()
+    }
+
+    val geometryColumn = tableDefinition.columns.first { it.kClass.isSubclassOf(Geometry::class) }
+    val featureErrors = mutableListOf<GpkgValidationError>()
+    val geometries = mutableListOf<IdentifiedGeometry>()
+    for (feature in reader) {
+        featureErrors += errorsOf(feature)
+        val geometry = feature.columns[geometryColumn.name]
+        if (geometryColumn.kClass.isInstance(geometry)) {
+            geometries += IdentifiedGeometry(feature.id, geometry as Geometry)
+        }
+    }
+    val (validGeometries, invalidGeometries) = geometries.partition { it.geometry.isValid }
+
+    return featureErrors +
+        invalidGeometries.map { (id, _) ->
+            GpkgValidationError(
+                id = id,
+                column = geometryColumn.name,
+                value = null,
+                reason = GpkgValidationErrorReason.INVALID_GEOMETRY,
+            )
+        } +
+        findOverlappingGeometries(validGeometries).map { (id, overlappingId) ->
+            GpkgValidationError(
+                id = id,
+                column = geometryColumn.name,
+                value = overlappingId,
+                reason = GpkgValidationErrorReason.OVERLAPPING_GEOMETRY,
+            )
+        }
 }
 
 class GpkgReader(
@@ -45,6 +100,13 @@ class GpkgReader(
 ) : Iterator<GpkgFeature>, Closeable {
     private lateinit var gpkg: GeoPackage
     private var reader: SimpleFeatureReader
+    private val valuesByCodeByValueList =
+        validEnums
+            .groupBy { it.name }
+            .mapValues { (_, values) -> values.associate { it.code to it.value } }
+    private val allowedValuesByValueList = valuesByCodeByValueList.mapValues { (_, valuesByCode) ->
+        valuesByCode.values.toSet()
+    }
 
     init {
         try {
@@ -70,8 +132,6 @@ class GpkgReader(
 
     override fun next(): GpkgFeature {
         val gpkgFeature = reader.next()
-        val enumValuesByColumn =
-            validEnums.groupBy { it.name }.mapValues { it.value.map { e -> e.value } }
         val columns =
             tableDefinition.columns.associate { column ->
                 val isGeometryColumn = column.kClass.isSubclassOf(Geometry::class)
@@ -81,11 +141,7 @@ class GpkgReader(
                 } else {
                     Pair(
                         column.name,
-                        getAttribute(
-                            column.name,
-                            gpkgFeature,
-                            enumValuesByColumn[column.sqlType] ?: emptyList(),
-                        ),
+                        getAttribute(column.name, gpkgFeature, valuesByCodeOf(column)),
                     )
                 }
             }
@@ -93,27 +149,37 @@ class GpkgReader(
         val errors =
             tableDefinition.columns.mapNotNull { column ->
                 val isGeometryColumn = column.kClass.isSubclassOf(Geometry::class)
-                val enumValues = enumValuesByColumn[column.sqlType] ?: emptyList()
                 val attr =
                     if (isGeometryColumn) {
                         gpkgFeature.getAttribute(column.name) ?: gpkgFeature.defaultGeometry
                     } else {
-                        getAttribute(column.name, gpkgFeature, enumValues)
+                        getAttribute(column.name, gpkgFeature, valuesByCodeOf(column))
                     }
 
-                column.validate(gpkgFeature.id, attr, enumValues)
+                column.validate(
+                    gpkgFeature.id,
+                    attr,
+                    allowedValuesByValueList[column.valueListName] ?: emptySet(),
+                )
             }
 
-        return GpkgFeature(columns = columns, errors = errors)
+        return GpkgFeature(id = gpkgFeature.id, columns = columns, errors = errors)
     }
+
+    private fun valuesByCodeOf(column: Column): Map<Int, String> =
+        valuesByCodeByValueList[column.valueListName] ?: emptyMap()
 
     private fun getAttribute(
         column: String,
         gpkgFeature: SimpleFeature,
-        enumValues: List<String>,
+        valuesByCode: Map<Int, String>,
     ): Any? =
-        gpkgFeature.getAttribute(column).let {
-            if (it is Int && it in enumValues.indices) enumValues[it] else it
+        gpkgFeature.getAttribute(column).let { attribute ->
+            if (attribute is Int) {
+                valuesByCode[attribute] ?: attribute
+            } else {
+                attribute
+            }
         }
             ?: gpkgFeature.getAttribute(column.uppercase())
             ?: gpkgFeature.getAttribute(

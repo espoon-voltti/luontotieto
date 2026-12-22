@@ -4,6 +4,7 @@
 
 package fi.espoo.paikkatieto
 
+import fi.espoo.paikkatieto.domain.CodedValue
 import fi.espoo.paikkatieto.domain.TableDefinition
 import fi.espoo.paikkatieto.writer.GpkgWriter
 import java.nio.file.Files
@@ -40,12 +41,27 @@ class GpkgWriterTest {
     @Test
     fun testAndValidateFiles() {
         for (tableDefinition in TableDefinition.entries.toTypedArray()) {
-            val file = GpkgWriter.write(tableDefinition) { listOf("OPTION 1", "OPTION 2") }
+            val file =
+                GpkgWriter.write(tableDefinition) {
+                    listOf(CodedValue(0, "OPTION 1"), CodedValue(1, "OPTION 2"))
+                }
             assertNotNull(file)
             assertTrue(file.exists())
             assertTrue(Files.size(file) > 0)
             val valid = checkIsValidSchema(file, tableDefinition)
             assertTrue(valid)
+        }
+    }
+
+    @Test
+    fun `value lists with codes that are not their positions are read back as value lists`() {
+        for (tableDefinition in TableDefinition.entries.toTypedArray()) {
+            val file =
+                GpkgWriter.write(tableDefinition) {
+                    listOf(CodedValue(1, "OPTION 1"), CodedValue(3, "OPTION 2"))
+                }
+            assertNotNull(file)
+            assertTrue(checkIsValidSchema(file, tableDefinition))
         }
     }
 }

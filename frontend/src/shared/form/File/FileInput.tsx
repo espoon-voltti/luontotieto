@@ -52,6 +52,20 @@ const fileValidationErrorToMessage = (
     return `${error.id}: ${error.column}: tyhjä arvo ei sallittu`
   } else if (error.reason === 'WRONG_TYPE') {
     return `${error.id}: ${error.column}: väärä tietotyyppi`
+  } else if (error.reason === 'INVALID_VALUE') {
+    return `${error.id}: ${error.column}: virheellinen arvo ${error.value}`
+  } else if (error.reason === 'MISSING_INDICATOR') {
+    return `${error.id}: ${error.column}: mittari puuttuu (mittaristo ${error.value})`
+  } else if (error.reason === 'UNEXPECTED_INDICATOR') {
+    return error.value
+      ? `${error.id}: ${error.column}: mittari ei kuulu luontotyypin mittaristoon ${error.value}`
+      : `${error.id}: ${error.column}: luontotyypille ei ole ekologisen tilan mittaristoa`
+  } else if (error.reason === 'AMBIGUOUS_ASSESSMENT_TYPE') {
+    return `${error.id}: luontotyypin mittaristoa ei voi päätellä (vaihtoehdot ${error.value}), valitse tarkempi luontotyyppi tai tarkista mittarit`
+  } else if (error.reason === 'INVALID_GEOMETRY') {
+    return `${error.id}: ${error.column}: virheellinen geometria, esimerkiksi itseään leikkaava kuvio`
+  } else if (error.reason === 'OVERLAPPING_GEOMETRY') {
+    return `${error.id}: ${error.column}: kuvio on päällekkäin kuvion ${error.value} kanssa`
   }
   return `${error.id}: ${error.column}:  ${error.reason}`
 }
@@ -70,6 +84,7 @@ const isReportFileNatureDocument = (
   dt === ReportFileDocumentType.LUMO_ALUEET ||
   dt === ReportFileDocumentType.NORO_VIIVAT ||
   dt === ReportFileDocumentType.LUONTOTYYPIT_ALUEET ||
+  dt === ReportFileDocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA ||
   dt === ReportFileDocumentType.EKOYHTEYDET_ALUEET ||
   dt === ReportFileDocumentType.EKOYHTEYDET_VIIVAT ||
   dt === ReportFileDocumentType.LAHTEET_PISTEET ||

@@ -35,6 +35,8 @@ export function getDocumentTypeTitle<
       return 'Noro viivat'
     case ReportFileDocumentType.LUONTOTYYPIT_ALUEET:
       return 'Luontotyypit alueet'
+    case ReportFileDocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA:
+      return 'Luontotyypit ekologinen tila'
     case ReportFileDocumentType.EKOYHTEYDET_ALUEET:
       return 'Ekoyhteydet alueet'
     case ReportFileDocumentType.EKOYHTEYDET_VIIVAT:
@@ -85,7 +87,9 @@ export function getReportDocumentTypeInfo<T extends ReportFileDocumentType>(
     case ReportFileDocumentType.NORO_VIIVAT:
       return 'Tämä on vanha paikkatietomalli viivamaisille havumetsävyöhykkeen noroille. Älä käytä tätä enää uusissa tilauksissa. Norot tulee kuvioida aluemaisina luontotyyppeinä.'
     case ReportFileDocumentType.LUONTOTYYPIT_ALUEET:
-      return 'Luontotyyppikuvioiden aluerajaukset.'
+      return 'Luontotyyppikuvioiden aluerajaukset. Valitse tämä, jos selvityksessä kuvioidaan luontotyyppejä ilman ekologisen tilan selvitystä (esim. Natura-luontotyypit).'
+    case ReportFileDocumentType.LUONTOTYYPIT_EKOLOGINEN_TILA:
+      return 'Luontotyyppikuvioiden aluerajaukset. Valitse tämä, kun selvitetään luontotyyppien ekologinen tila.'
     case ReportFileDocumentType.EKOYHTEYDET_ALUEET:
       return 'Ekologiset yhteydet aluemuotoisina kohteina.'
     case ReportFileDocumentType.EKOYHTEYDET_VIIVAT:
@@ -119,6 +123,7 @@ export enum ReportFileDocumentType {
   LUMO_ALUEET = 'LUMO_ALUEET',
   NORO_VIIVAT = 'NORO_VIIVAT',
   LUONTOTYYPIT_ALUEET = 'LUONTOTYYPIT_ALUEET',
+  LUONTOTYYPIT_EKOLOGINEN_TILA = 'LUONTOTYYPIT_EKOLOGINEN_TILA',
   EKOYHTEYDET_ALUEET = 'EKOYHTEYDET_ALUEET',
   EKOYHTEYDET_VIIVAT = 'EKOYHTEYDET_VIIVAT',
   LAHTEET_PISTEET = 'LAHTEET_PISTEET',
@@ -256,7 +261,7 @@ export const apiReOpenReport = async (reportId: string): Promise<void> => {
 export interface ReportFileValidationError {
   id: string
   column: string
-  value: null
+  value: string | number | null
   reason: string
 }
 
