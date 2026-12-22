@@ -222,8 +222,8 @@ tasks {
         analyzers.apply {
             assemblyEnabled = false
             centralEnabled = false
-            nodeAuditEnabled = false
-            nodeEnabled = false
+            nodeAudit.apply { enabled = false }
+            nodePackage.apply { enabled = false }
             nuspecEnabled = false
             ossIndex.apply { enabled = false }
         }
