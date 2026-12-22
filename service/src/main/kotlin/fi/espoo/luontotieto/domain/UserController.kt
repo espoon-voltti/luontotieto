@@ -63,7 +63,7 @@ class UserController {
                             HtmlSafe(createdUser.email ?: ""),
                             passwordAndHash.password,
                         ),
-                    )
+                    ),
                 )
 
                 createdUser
@@ -131,7 +131,7 @@ class UserController {
                                 HtmlSafe(data.email),
                                 passwordAndHash.password,
                             ),
-                        )
+                        ),
                     )
                 }
 
@@ -179,9 +179,9 @@ class UserController {
                     Email(
                         result.email,
                         Emails.getUserPasswordUpdatedEmail(
-                            luontotietoHost.getCustomerUserLoginUrl()
+                            luontotietoHost.getCustomerUserLoginUrl(),
                         ),
-                    )
+                    ),
                 )
                 result.id
             }
@@ -208,7 +208,7 @@ class UserController {
                             luontotietoHost.getCustomerUserLoginUrl(),
                             generatedString,
                         ),
-                    )
+                    ),
                 )
                 result.id
             }

@@ -44,7 +44,7 @@ abstract class FullApplicationTest {
                   );
                 END ${'$'}${'$'} LANGUAGE plpgsql;
                 """
-                    .trimIndent()
+                    .trimIndent(),
             )
         }
     }
@@ -57,7 +57,7 @@ abstract class FullApplicationTest {
                     """
                 INSERT INTO users (id, updated, external_id, name, email) 
                 VALUES (:id, now(), 'test:01', 'Teija Testaaja', NULL)
-            """
+            """,
                 )
                 .bind("id", adminUser.id)
                 .execute()
@@ -66,7 +66,7 @@ abstract class FullApplicationTest {
                     """
                 INSERT INTO users (id, updated, external_id, name, email, role) 
                 VALUES (:id, now(), NULL, 'Yritys Oy', 'yritys@example.com', 'yrityskäyttäjä')
-            """
+            """,
                 )
                 .bind("id", customerUser.id)
                 .execute()
@@ -74,7 +74,7 @@ abstract class FullApplicationTest {
                     """
                 INSERT INTO users (id, updated, external_id, name, email, role, is_system_user) 
                 VALUES (:id, now(), 'api-gw', 'api-gw system-user', NULL, 'katselija', true)
-            """
+            """,
                 )
                 .bind("id", systemUser.id)
                 .execute()

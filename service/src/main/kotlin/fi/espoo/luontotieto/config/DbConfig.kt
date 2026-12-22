@@ -99,9 +99,9 @@ private val databaseEnumArgumentFactory = ArgumentFactory.Preparable { type, _ -
                         if (nullableValue != null && nullableValue is DatabaseEnum) {
                             this.value = nullableValue.databaseValue()
                         }
-                    }
+                    },
                 )
-            }
+            },
         )
     } else {
         Optional.empty()

@@ -38,7 +38,7 @@ object AuthenticatedUserResolver : HandlerMethodArgumentResolver {
             webRequest.getNativeRequest(HttpServletRequest::class.java)?.getAuthenticatedUser()
         if (user == null && !parameter.isOptional) {
             error(
-                "fi.espoo.luontotieto.common.Unauthorized request (${webRequest.getDescription(false)})"
+                "fi.espoo.luontotieto.common.Unauthorized request (${webRequest.getDescription(false)})",
             )
         }
         return user

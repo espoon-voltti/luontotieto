@@ -84,7 +84,7 @@ class GpkgReaderTest {
                     """
                     POLYGON ((25477807.241104946 6679802.40297119, 25477911.620408114 6679758.50094668, 25477810.37696384 6679735.205994899, 25477810.37696384 6679735.205994899, 25477807.241104946 6679802.40297119))"
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .also { it.srid = 3879 }
 
@@ -104,7 +104,7 @@ class GpkgReaderTest {
                             "viite" to "Espoo 4/2024",
                         ),
                     errors = emptyList(),
-                )
+                ),
             )
         GpkgReader(file, TableDefinition.LIITO_ORAVA_ALUEET, emptyList()).use { reader ->
             val actual = reader.asSequence().toList()
@@ -121,7 +121,7 @@ class GpkgReaderTest {
                     """
                     POLYGON ((25477807.241104946 6679802.40297119, 25477911.620408114 6679758.50094668, 25477810.37696384 6679735.205994899, 25477810.37696384 6679735.205994899, 25477807.241104946 6679802.40297119))"
                     """
-                        .trimIndent()
+                        .trimIndent(),
                 )
                 .also { it.srid = 3879 }
 
@@ -161,7 +161,7 @@ class GpkgReaderTest {
                                 reason = GpkgValidationErrorReason.IS_NULL,
                             ),
                         ),
-                )
+                ),
             )
         GpkgReader(
                 file,

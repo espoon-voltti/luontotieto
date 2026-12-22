@@ -31,11 +31,11 @@ class SharedIntegrationTestConfig {
                 .httpClient(DefaultSdkHttpClientBuilder().buildWithDefaults(attrs))
                 .region(Region.US_EAST_1)
                 .serviceConfiguration(
-                    S3Configuration.builder().pathStyleAccessEnabled(true).build()
+                    S3Configuration.builder().pathStyleAccessEnabled(true).build(),
                 )
                 .endpointOverride(env.s3MockUrl)
                 .credentialsProvider(
-                    StaticCredentialsProvider.create(AwsBasicCredentials.create("foo", "bar"))
+                    StaticCredentialsProvider.create(AwsBasicCredentials.create("foo", "bar")),
                 )
                 .build()
 
@@ -54,7 +54,7 @@ class SharedIntegrationTestConfig {
             .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build())
             .endpointOverride(env.s3MockUrl)
             .credentialsProvider(
-                StaticCredentialsProvider.create(AwsBasicCredentials.create("foo", "bar"))
+                StaticCredentialsProvider.create(AwsBasicCredentials.create("foo", "bar")),
             )
             .build()
 }

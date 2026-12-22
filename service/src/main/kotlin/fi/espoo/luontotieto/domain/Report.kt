@@ -101,7 +101,7 @@ fun Handle.insertReport(
                 RETURNING *
             ) 
             $SELECT_REPORT_SQL
-            """
+            """,
         )
         .bind("name", data.name)
         .bind("isPublic", data.isPublic)
@@ -127,7 +127,7 @@ fun Handle.updateReportApproved(
                 updated_by = :updatedBy,
                 cost = :cost
             WHERE id = :reportId
-            """
+            """,
         )
         .bind("reportId", reportId)
         .bind("approved", approve)
@@ -154,7 +154,7 @@ fun Handle.putReport(
                 RETURNING r.*
             ) 
             $SELECT_REPORT_SQL
-            """
+            """,
         )
         .bind("name", report.name)
         .bind("isPublic", report.isPublic)
@@ -173,7 +173,7 @@ fun Handle.getReport(id: UUID, user: AuthenticatedUser): Report =
                 JOIN users u ON (u.id = :userId AND ((u.id = o.assignee_id) OR u.role != 'yrityskäyttäjä'))
                 WHERE r.id = :id
                 ORDER BY r.observed_species
-            """
+            """,
         )
         .bind("id", id)
         .bind("userId", user.id)
@@ -187,7 +187,7 @@ fun Handle.getReportByOrderId(orderId: UUID, user: AuthenticatedUser): Report =
                 $SELECT_REPORT_SQL
                 JOIN users u ON (u.id = :userId AND ((u.id = o.assignee_id) OR u.role != 'yrityskäyttäjä'))
                 WHERE o.id = :id
-            """
+            """,
         )
         .bind("id", orderId)
         .bind("userId", user.id)
@@ -207,7 +207,7 @@ fun Handle.getReports(
                 JOIN users u ON (u.id = :userId AND ((u.id = o.assignee_id) OR u.role != 'yrityskäyttäjä'))
                 $whereClause
                 ORDER BY r.created DESC
-            """
+            """,
         )
         .bind("userId", user.id)
         .apply {
@@ -250,7 +250,7 @@ fun Handle.getObservedSpecies(reportId: UUID): List<String> =
             SELECT suomenkielinen_nimi
             FROM muut_huomioitavat_lajit_pisteet
             WHERE selvitys_id = :reportId
-            """
+            """,
         )
         .bind("reportId", reportId)
         .mapTo<String>()
@@ -270,7 +270,7 @@ fun Handle.getPaikkaTietoEnums(): List<PaikkaTietoEnum> =
                 pg_enum e ON t.oid = e.enumtypid
             JOIN
                 pg_namespace n ON n.oid = t.typnamespace
-            """
+            """,
         )
         .mapTo<PaikkaTietoEnum>()
         .toList()
@@ -291,7 +291,7 @@ fun Handle.getAluerajausLuontoselvitysParams(
     val observations = reportFiles.mapNotNull { it.documentType.documentName }.toSet()
     val noObservations =
         (report.noObservations?.map { it.documentName }?.toSet() ?: emptySet()).subtract(
-            observations
+            observations,
         )
 
     val surveyedData =
@@ -355,7 +355,7 @@ fun reportsToCsv(reports: List<Report>): String {
         val reportDocuments =
             sanitizeCsvCellData(
                 report.order?.reportDocuments?.map { rd -> rd.documentType }?.joinToString(",")
-                    ?: ""
+                    ?: "",
             )
 
         val observedSpecies = sanitizeCsvCellData(report.observedSpecies?.joinToString(",") ?: "")
