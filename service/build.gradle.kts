@@ -65,11 +65,7 @@ configurations
     }
 
 // cve fixes above the Spring Boot BOM; drop each once Boot manages a higher version
-extra["tomcat.version"] = "11.0.25" // 10 CVEs, 4 critical, worst CVE-2026-65182
-
 extra["jackson-2-bom.version"] = libs.versions.jackson.get() // CVE-2026-54515 (5.3)
-
-extra["netty.version"] = "4.2.19.Final" // CVE-2026-89044
 
 dependencies {
     api(kotlin("stdlib"))
