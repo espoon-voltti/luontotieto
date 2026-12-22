@@ -41,7 +41,7 @@ class SystemControllerTests : FullApplicationTest() {
         val email = "yritys@example.com"
         jdbi.inTransactionUnchecked {
             it.createUpdate(
-                    "UPDATE users SET active = false, password_hash = :password WHERE id = :id"
+                    "UPDATE users SET active = false, password_hash = :password WHERE id = :id",
                 )
                 .bind("password", encoder.encode(password))
                 .bind("id", customerUser.id)

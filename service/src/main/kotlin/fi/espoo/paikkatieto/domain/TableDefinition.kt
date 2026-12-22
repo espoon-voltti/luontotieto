@@ -449,7 +449,7 @@ fun Handle.insertPaikkatieto(
             convertColumnsWithGeometry(it.columns)
                 .plus("reportId" to report.id)
                 .plus("reportName" to reportName)
-                .plus(params)
+                .plus(params),
         )
     }
     return batchInsert.execute().toTypedArray()
@@ -473,7 +473,7 @@ fun Handle.updateAluerajausLuontoselvitystilaus(reportId: UUID, order: Order): I
             RETURNING *
         )
         SELECT COUNT(*) FROM updated;
-            """
+            """,
         )
         .bind("reportId", reportId)
         .bind("name", order.name)
@@ -496,7 +496,7 @@ fun Handle.updateAluerajausLuontoselvitystilausSelvitysTila(
             RETURNING *
         )
         SELECT COUNT(*) FROM updated;
-            """
+            """,
         )
         .bind("reportId", reportId)
         .bind("selvitys_tila", if (reportApproved) "Hyväksytty" else "Lähetetty")

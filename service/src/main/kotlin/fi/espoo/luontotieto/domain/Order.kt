@@ -100,7 +100,7 @@ fun Handle.insertOrder(data: OrderInput, user: AuthenticatedUser): UUID =
             INSERT INTO "order" (name, description, plan_number, created_by, updated_by, report_documents, assignee_id, assignee_contact_person, assignee_contact_email, assignee_company_name, return_date, contact_person, contact_phone, contact_email, ordering_unit, year) 
             VALUES (:name, :description, :planNumber, :createdBy, :updatedBy, :reportDocuments, :assigneeId, :assigneeContactPerson, :assigneeContactEmail, :assigneeCompanyName, :returnDate, :contactPerson, :contactPhone, :contactEmail, :orderingUnit, COALESCE(:year, EXTRACT(YEAR FROM CURRENT_DATE)::integer))
             RETURNING id
-            """
+            """,
         )
         .bindKotlin(data)
         .bind("createdBy", user.id)
@@ -132,7 +132,7 @@ fun Handle.putOrder(id: UUID, order: OrderInput, user: AuthenticatedUser): Order
                 RETURNING *
             )
             $SELECT_ORDER_SQL
-            """
+            """,
         )
         .bindKotlin(order)
         .bind("id", id)
@@ -146,7 +146,7 @@ fun Handle.getOrder(id: UUID): Order =
             """
             $SELECT_ORDER_SQL
             WHERE o.id = :id
-            """
+            """,
         )
         .bind("id", id)
         .mapTo<Order>()
@@ -157,7 +157,7 @@ fun Handle.getPlanNumbers(): List<String> =
     createQuery(
             """
             SELECT DISTINCT (unnest(plan_number)) FROM "order"
-            """
+            """,
         )
         .mapTo<String>()
         .sorted()
@@ -166,7 +166,7 @@ fun Handle.getorderingUnits(): List<String> =
     createQuery(
             """
             SELECT DISTINCT (unnest(ordering_unit)) FROM "order"
-            """
+            """,
         )
         .mapTo<String>()
         .sorted()
@@ -178,7 +178,7 @@ fun Handle.deleteOrderAndReportData(orderId: UUID, reportId: UUID): Int =
             DELETE FROM order_file of WHERE of.order_id = :orderId;
             DELETE FROM report r WHERE r.order_id = :orderId AND r.id = :reportId;
             DELETE FROM "order" o WHERE o.id = :orderId;
-            """
+            """,
         )
         .bind("orderId", orderId)
         .bind("reportId", reportId)

@@ -134,7 +134,7 @@ fun Handle.insertReportFile(data: ReportFileInput, user: AuthenticatedUser): UUI
             INSERT INTO report_file (id, report_id, description, media_type, file_name, document_type, created_by, updated_by) 
             VALUES (:id, :reportId, :description, :mediaType, :fileName, :documentType, :createdBy, :updatedBy)
             RETURNING id
-            """
+            """,
         )
         .bind("id", data.fileId)
         .bind("reportId", data.reportId)
@@ -157,7 +157,7 @@ fun Handle.getReportFileById(reportId: UUID, fileId: UUID): ReportFile =
                 FROM report_file
                 WHERE report_id = :reportId
                 AND id = :fileId
-            """
+            """,
         )
         .bind("reportId", reportId)
         .bind("fileId", fileId)
@@ -178,7 +178,7 @@ fun Handle.getReportDocumentForReport(reportId: UUID): ReportFile =
                 AND report.approved = true
                 AND report_file.report_id = :reportId
                 AND report_file.document_type = 'luontotieto:report'
-            """
+            """,
         )
         .bind("reportId", reportId)
         .mapTo<ReportFile>()
@@ -193,7 +193,7 @@ fun Handle.getReportFiles(reportId: UUID): List<ReportFile> =
                 created, updated,  created_by AS "createdBy", updated_by AS "updatedBy"
                 FROM report_file
                 WHERE report_id = :reportId
-            """
+            """,
         )
         .bind("reportId", reportId)
         .mapTo<ReportFile>()
@@ -208,7 +208,7 @@ fun Handle.getPaikkaTietoReportFiles(reportId: UUID): List<ReportFile> =
                 FROM report_file
                 WHERE report_id = :reportId
                 AND document_type::text ILIKE 'paikkatieto:%'
-            """
+            """,
         )
         .bind("reportId", reportId)
         .mapTo<ReportFile>()

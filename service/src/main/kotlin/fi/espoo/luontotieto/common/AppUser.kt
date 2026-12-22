@@ -66,7 +66,7 @@ fun Handle.upsertAppUserFromAd(adUser: AdUser, user: AuthenticatedUser): AppUser
             SET updated = now(), name = :name, updated_by = :updatedBy
             RETURNING id, external_id, name, email, role, active
             """
-                .trimIndent()
+                .trimIndent(),
         )
         .bindKotlin(adUser)
         .bind("createdBy", user.id)
@@ -82,7 +82,7 @@ fun Handle.getAppUser(id: UUID) =
             FROM users 
             WHERE id = :id AND NOT is_system_user
             """
-                .trimIndent()
+                .trimIndent(),
         )
         .bind("id", id)
         .mapTo<AppUser>()
@@ -98,7 +98,7 @@ fun Handle.getAppUserWithPassword(email: String) =
             FROM users 
             WHERE email = :email AND NOT is_system_user AND password_hash IS NOT NULL
             """
-                .trimIndent()
+                .trimIndent(),
         )
         .bind("email", email)
         .mapTo<AppUserWithPassword>()
@@ -112,7 +112,7 @@ fun Handle.userIsLockedOrInDelayPeriod(email: String): String? {
                 SELECT delay_until, is_locked, lockout_expiration 
                 FROM users 
                 WHERE email = :email
-                """
+                """,
             )
             .bind("email", email)
             .mapTo<UserStatus>()
@@ -146,7 +146,7 @@ fun Handle.loginFailed(email: String) {
                 SELECT failed_attempts 
                 FROM users 
                 WHERE email = :email
-                """
+                """,
             )
             .bind("email", email)
             .mapTo<UserFailedAttempts>()
@@ -180,7 +180,7 @@ fun Handle.loginFailed(email: String) {
                 ELSE lockout_expiration 
             END
         WHERE email = :email
-    """
+    """,
         )
         .bind("email", email)
         .bind("delayTime", delayTime)
@@ -196,7 +196,7 @@ fun Handle.loginSuccess(email: String) =
             delay_until = NULL, 
             lockout_expiration = NULL
             WHERE email = :email
-            """
+            """,
         )
         .bind("email", email)
         .execute()

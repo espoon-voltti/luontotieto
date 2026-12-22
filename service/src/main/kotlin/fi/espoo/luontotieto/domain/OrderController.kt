@@ -221,8 +221,8 @@ class OrderController {
                                         "geom",
                                         null,
                                         GpkgValidationErrorReason.IS_NULL,
-                                    )
-                                )
+                                    ),
+                                ),
                             )
                     }
                     val errors = data.flatMap { it.errors }.toList()
@@ -378,7 +378,7 @@ class OrderController {
                                 HtmlSafe(report.order?.description ?: ""),
                                 luontotietoHost.getReportUrl(report.id),
                             ),
-                        )
+                        ),
                     )
                 }
             }

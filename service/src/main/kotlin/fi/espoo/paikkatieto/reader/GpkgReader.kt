@@ -119,7 +119,7 @@ class GpkgReader(
             ?: gpkgFeature.getAttribute(
                 column.lowercase().replaceFirstChar {
                     if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString()
-                }
+                },
             )
 
     override fun close() {

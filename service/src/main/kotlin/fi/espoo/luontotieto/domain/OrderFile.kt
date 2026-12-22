@@ -49,7 +49,7 @@ fun Handle.insertOrderFile(data: OrderFileInput, user: AuthenticatedUser): UUID 
             INSERT INTO order_file (id,order_id, description, media_type, file_name, document_type, created_by, updated_by) 
             VALUES (:id, :orderId, :description, :mediaType, :fileName, :documentType, :createdBy, :updatedBy)
             RETURNING id
-            """
+            """,
         )
         .bind("id", data.fileId)
         .bind("orderId", data.orderId)
@@ -73,7 +73,7 @@ fun Handle.getOrderFiles(orderId: UUID, user: AuthenticatedUser): List<OrderFile
                 JOIN "order" o ON o.id = of.order_id
                 JOIN users u ON (u.id = :userId AND ((u.id = o.assignee_id) OR u.role != 'yrityskäyttäjä'))
                 WHERE of.order_id = :orderId
-            """
+            """,
         )
         .bind("orderId", orderId)
         .bind("userId", user.id)
@@ -90,7 +90,7 @@ fun Handle.getOrderFileById(orderId: UUID, fileId: UUID, user: AuthenticatedUser
                 JOIN "order" o ON o.id = of.order_id
                 JOIN users u ON (u.id = :userId AND ((u.id = o.assignee_id) OR u.role != 'yrityskäyttäjä'))
                 WHERE of.order_id = :orderId AND of.id = :fileId  
-            """
+            """,
         )
         .bind("orderId", orderId)
         .bind("fileId", fileId)

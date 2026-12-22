@@ -212,7 +212,10 @@ class OrderTests : FullApplicationTest() {
                     assigneeId = customerUser.id,
                     reportDocuments =
                         listOf(
-                            OrderReportDocument("Test description", DocumentType.LIITO_ORAVA_ALUEET)
+                            OrderReportDocument(
+                                "Test description",
+                                DocumentType.LIITO_ORAVA_ALUEET,
+                            ),
                         ),
                     assigneeContactEmail = "email@example.com",
                     assigneeContactPerson = "Person Name",

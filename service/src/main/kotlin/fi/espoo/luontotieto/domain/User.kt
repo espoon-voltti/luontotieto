@@ -83,7 +83,7 @@ fun Handle.insertUser(
                 RETURNING *
                 ) 
             $SELECT_USER_SQL
-            """
+            """,
         )
         .bindKotlin(data)
         .bind("role", UserRole.CUSTOMER)
@@ -104,7 +104,7 @@ fun Handle.putUser(id: UUID, data: User.Companion.UserInput, user: Authenticated
                  RETURNING *
                ) 
              $SELECT_USER_SQL
-            """
+            """,
         )
         .bindKotlin(data)
         .bind("id", id)
@@ -121,7 +121,7 @@ fun Handle.getUserPasswordHash(id: UUID) =
             FROM users 
             WHERE id = :id AND NOT is_system_user AND password_hash IS NOT NULL
             """
-                .trimIndent()
+                .trimIndent(),
         )
         .bind("id", id)
         .mapTo<String>()
@@ -142,7 +142,7 @@ fun Handle.putPassword(
                  SET password_hash = :password, updated_by = :updatedBy, password_updated = :passwordUpdated
                  WHERE id = :id
                  RETURNING id, email
-            """
+            """,
         )
         .bind("id", id)
         .bind("updatedBy", user.id)
@@ -157,7 +157,7 @@ fun Handle.getUser(id: UUID) =
             """
                 $SELECT_USER_SQL
                 WHERE u.id = :id AND NOT u.is_system_user
-            """
+            """,
         )
         .bind("id", id)
         .mapTo<User>()
@@ -169,7 +169,7 @@ fun Handle.getAuthUser(id: UUID) =
             """
                 $SELECT_USER_SQL
                 WHERE u.id = :id
-            """
+            """,
         )
         .bind("id", id)
         .mapTo<User>()
@@ -182,7 +182,7 @@ fun Handle.getUsers() =
                 $SELECT_USER_SQL
                 WHERE NOT u.is_system_user
                 ORDER BY u.name
-            """
+            """,
         )
         .mapTo<User>()
         .list() ?: emptyList()

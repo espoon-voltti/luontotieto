@@ -69,17 +69,17 @@ ${Jsoup.clean(content.html, Safelist.basic())}
                                         Content.builder()
                                             .charset(charset)
                                             .data(content.text)
-                                            .build()
+                                            .build(),
                                     )
-                                    .build()
+                                    .build(),
                             )
                             .subject(
                                 Content.builder()
                                     .charset(charset)
                                     .data(Parser.unescapeEntities(sanitizedTitle, false))
-                                    .build()
+                                    .build(),
                             )
-                            .build()
+                            .build(),
                     )
                     .source(fromAddress)
                     .build()

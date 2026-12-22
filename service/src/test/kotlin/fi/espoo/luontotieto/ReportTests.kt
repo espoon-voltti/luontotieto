@@ -321,7 +321,7 @@ class ReportTests : FullApplicationTest() {
                         """
                         SELECT lisatieto, selvitetyt_tiedot AS "selvitetytTiedot", selvitys_raportti_linkki AS "selvitysRaporttiLinkki" FROM aluerajaus_luontoselvitys WHERE selvitys_id = :reportId
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .bind("reportId", createOrderResponse.reportId)
                     .mapTo<AluerajausResult>()
@@ -344,7 +344,7 @@ class ReportTests : FullApplicationTest() {
                         """
                         SELECT viite FROM muut_huomioitavat_lajit_pisteet WHERE selvitys_id = :reportId
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .bind("reportId", createOrderResponse.reportId)
                     .mapTo<String>()
@@ -357,7 +357,7 @@ class ReportTests : FullApplicationTest() {
                         """
                         SELECT selvitys_tila AS "selvitysTila" FROM aluerajaus_luontoselvitystilaus WHERE selvitys_id = :reportId
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .bind("reportId", createOrderResponse.reportId)
                     .mapTo<String>()
@@ -377,7 +377,7 @@ class ReportTests : FullApplicationTest() {
                         """
                         SELECT selvitys_id FROM aluerajaus_luontoselvitys WHERE selvitys_id = :reportId
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .bind("reportId", createOrderResponse.reportId)
                     .mapTo<String>()
@@ -389,7 +389,7 @@ class ReportTests : FullApplicationTest() {
                         """
                         SELECT selvitys_id FROM muut_huomioitavat_lajit_pisteet WHERE selvitys_id = :reportId
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .bind("reportId", createOrderResponse.reportId)
                     .mapTo<String>()
@@ -405,7 +405,7 @@ class ReportTests : FullApplicationTest() {
                         """
                         SELECT selvitys_tila AS "selvitysTila", tilaus_vuosi AS "tilausvuosi" FROM aluerajaus_luontoselvitystilaus WHERE selvitys_id = :reportId
                         """
-                            .trimIndent()
+                            .trimIndent(),
                     )
                     .bind("reportId", createOrderResponse.reportId)
                     .mapTo<AluerajausLuontoselvitystilausRow>()
