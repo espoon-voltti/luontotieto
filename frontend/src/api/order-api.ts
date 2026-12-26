@@ -241,7 +241,7 @@ const apiPostOrderFile = async (
           id: file.id,
           name: file.name,
           status: error.response.status,
-          errors: 'Tiedosto on liian suuri. Sallittu maksimikoko on 100 Mt.'
+          errors: 'Tiedosto on liian suuri. Sallittu maksimikoko on 200 Mt.'
         } as OrderFileValidationErrorResponse
         return errorResponse
       }
