@@ -65,7 +65,7 @@
     "postcss-loader": "8.2.2",
     "postcss-preset-env": "11.6.3",
     "style-loader": "4.0.0",
-    "ts-loader": "9.6.2",
+    "ts-loader": "10.0.0",
     "ts-node": "10.9.2",
     "typescript": "7.0.2",
     "yargs": "18.2.1"
