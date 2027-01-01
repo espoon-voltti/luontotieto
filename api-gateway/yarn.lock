@@ -45,9 +45,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@node-saml/node-saml@npm:5.2.0, @node-saml/node-saml@npm:^5.1.0":
-  version: 5.2.0
-  resolution: "@node-saml/node-saml@npm:5.2.0"
+"@node-saml/node-saml@npm:5.3.0, @node-saml/node-saml@npm:^5.1.0":
+  version: 5.3.0
+  resolution: "@node-saml/node-saml@npm:5.3.0"
   dependencies:
     "@types/qs": "npm:^6.15.1"
     "@types/xml-encryption": "npm:^1.2.4"
@@ -59,7 +59,7 @@ __metadata:
     xml2js: "npm:^0.6.2"
     xmlbuilder: "npm:^15.1.1"
     xpath: "npm:^0.0.35"
-  checksum: 10/7e53a15596f5580b52f51117a2c95112e2a872dc236a6842af4cc47fe9a203b243224d2609c97036cb4bb2e00cf3bbc3bbb80ea44f8bd1c9a395605b6fde322d
+  checksum: 10/1eee9a1b192183957cf70d90ca9644b36a8ad2960bf4b19eef75a8f9629a3278ad2ba4e579fc35c675b2a89f37c4b0d397f03d3b0e3b6f7e82d44b1dd93311f4
   languageName: node
   linkType: hard
 
@@ -1833,7 +1833,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "luontotieto-api-gateway@workspace:."
   dependencies:
-    "@node-saml/node-saml": "npm:5.2.0"
+    "@node-saml/node-saml": "npm:5.3.0"
     "@node-saml/passport-saml": "npm:5.1.1"
     "@types/cookie-parser": "npm:1.4.10"
     "@types/csurf": "npm:1.11.5"
