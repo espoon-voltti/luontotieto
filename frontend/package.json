@@ -72,7 +72,7 @@
   },
   "resolutions": {
     "minimatch@9.0.3": "11.0.31",
-    "shell-quote": "1.12.0"
+    "shell-quote": "1.12.1"
   },
   "engines": {
     "node": ">= 20.11.0"
